@@ -24,9 +24,9 @@ CURRENCY = "INR"
 # One-time packs (kept forever, restorable).
 PACKS = [
     ("complete_pack", "Complete pack", "No ads, 6 free hints a day, all themes and mirror styles, 1,000 coins and 5 level keys.", 449),
-    ("supporter_pack", "Supporter pack", "No banner ads, and 6 free hints every day.", 249),
-    ("theme_pack", "Theme pack", "Eleven colour themes for the whole app, light and dark.", 149),
-    ("style_pack", "Mirror styles", "Six new looks for the twin pieces.", 149),
+    ("supporter_pack", "Supporter pack", "No banner ads. No video ads between levels. Six free hints every day.", 249),
+    ("theme_pack", "Theme pack", "Eleven colour themes for the whole app, light and dark.", 49),
+    ("style_pack", "Mirror styles", "Six new looks for the twin pieces.", 49),
 ]
 
 # Coin bags (consumable): id, coins, name, price in rupees. Must match Store.COIN_PACKS.

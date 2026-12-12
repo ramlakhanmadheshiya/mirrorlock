@@ -1,42 +1,37 @@
 class_name TitleMark
 extends Control
-## The name with its own reflection under a thin glowing line: "Mirrorlock",
-## then the same word upside down and faint, as if on still water.
+## Wordmark with a small mirrored emblem.
 
-var text: String = "Mirrorlock"
-var font_size: int = 80
-var _t: float = 0.0
+var text: String
+var font_size: int
 
 
-func _init(t: String = "Mirrorlock", fs: int = 80) -> void:
+func _init(t: String = "Mirrorlock", fs: int = 76) -> void:
 	text = t
 	font_size = fs
-	custom_minimum_size = Vector2(0, fs * 1.62)
+	custom_minimum_size.y = fs * 1.16
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-
-func _process(delta: float) -> void:
-	_t += delta
-	queue_redraw()
+	resized.connect(queue_redraw)
 
 
 func _draw() -> void:
-	var f: Font = UIKit.font(700)
-	var fs: int = font_size
-	var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var base: float = fs * 0.92
-	var x: float = (size.x - w) * 0.5
-	var acc: Color = Style.AMBER
-	# Soft glow behind the word.
-	draw_texture_rect(Style.glow_texture(), Rect2(Vector2(size.x * 0.5 - w * 0.6, base - fs * 0.9), Vector2(w * 1.2, fs * 1.2)), false, Color(acc, 0.16 if Style.DARK else 0.1))
-	draw_string(f, Vector2(x, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.INK)
-	# The mirror line, with a spark running along it.
-	var ly: float = base + fs * 0.12
-	draw_line(Vector2(x - 12, ly), Vector2(x + w + 12, ly), Color(acc, 0.9), 3.0, true)
-	var sx: float = lerpf(x - 12, x + w + 12, fmod(_t * 0.25, 1.0))
-	draw_texture_rect(Style.glow_texture(), Rect2(Vector2(sx - 22, ly - 22), Vector2(44, 44)), false, Color(acc, 0.7))
-	# The reflection.
-	# The reflection: squashed and faint, like a mirror seen at an angle.
-	draw_set_transform(Vector2(0, ly + 0.55 * (ly + fs * 0.02)), 0.0, Vector2(1, -0.55))
-	draw_string(f, Vector2(x, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(acc, 0.22))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var font: Font = UIKit.font(800)
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var mark_size: float = font_size * 0.73
+	var gap: float = font_size * 0.22
+	var x: float = (size.x - width - mark_size - gap) * 0.5
+	var mark: Rect2 = Rect2(x, (size.y - mark_size) * 0.5, mark_size, mark_size)
+	var fill: Color = Style.AMBER if Style.DARK else Color("F1E3FF")
+	var edge: Color = Color.TRANSPARENT if Style.DARK else Color("CFB3F5")
+	draw_style_box(UIKit.box(fill, int(mark_size * 0.22), edge, 2 if not Style.DARK else 0), mark)
+	var centre: Vector2 = mark.get_center()
+	var symbol: Color = Style.PAPER_INK if Style.DARK else Color("7947BA")
+	draw_line(centre - Vector2(0, mark_size * 0.27), centre + Vector2(0, mark_size * 0.27), Color(symbol, 0.45), 2.0, true)
+	for side: float in [-1.0, 1.0]:
+		var a: Vector2 = centre + Vector2(side * 0.13, -0.18) * mark_size
+		var b: Vector2 = centre + Vector2(side * 0.29, 0) * mark_size
+		var c: Vector2 = centre + Vector2(side * 0.13, 0.18) * mark_size
+		var ink: Color = Color("C94C85") if not Style.DARK and side > 0 else symbol
+		draw_polyline(PackedVector2Array([a, b, c]), ink, 3.0, true)
+	var baseline: float = size.y * 0.5 + (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5
+	draw_string(font, Vector2(mark.end.x + gap, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Style.INK)

@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var s: float = minf(size.x, size.y - 10.0)
 	var box: Rect2 = Rect2(Vector2((size.x - s) / 2.0, 4), Vector2(s, s) - Vector2(8, 8))
-	var r: int = int(s * 0.24)
+	var r: int = int(s * 0.17)
 	var f: Font = UIKit.font(700)
 	var fs: int = int(s * 0.32)
 	if has_focus():
@@ -45,10 +45,10 @@ func _draw() -> void:
 		draw_texture_rect(UIKit.art("lock"), Rect2(c - Vector2(11, 11), Vector2(22, 22)), false, Color(Style.INK, 0.8))
 		return
 	if stars > 0:
-		draw_texture_rect(Style.glow_texture(), box.grow(s * 0.15), false, Color(accent, 0.18))
-		draw_style_box(UIKit.box(accent.darkened(0.25), r), Rect2(box.position + Vector2(0, 4), box.size))
-		draw_style_box(UIKit.box(accent, r), box)
-		_text(f, str(number), box.get_center() + Vector2(0, -s * 0.1), fs, Style.PAPER_INK)
+		draw_texture_rect(Style.glow_texture(), box.grow(s * 0.15), false, Color(accent, 0.08))
+		draw_style_box(UIKit.box(Style.LIP, r), Rect2(box.position + Vector2(0, 3), box.size))
+		draw_style_box(UIKit.box(Style.SURFACE.lerp(accent, 0.25), r, Color(accent, 0.5), 2), box)
+		_text(f, str(number), box.get_center() + Vector2(0, -s * 0.1), fs, Style.INK)
 		for k: int in 3:
 			var p: Vector2 = box.get_center() + Vector2((float(k) - 1.0) * s * 0.17, s * 0.22)
 			var ss: float = s * 0.15

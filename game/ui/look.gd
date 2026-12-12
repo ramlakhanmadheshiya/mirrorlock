@@ -21,7 +21,7 @@ const THEMES: Dictionary = {
 ## Twin colours (one per group, in order), the capsule's roundness (fraction of
 ## its thickness) and how strongly it glows.
 const STYLES: Dictionary = {
-	"neon": {"name": "Neon", "radius": 0.5, "glow": 1.0, "colors": ["#4FE3FF", "#FF5FD2", "#B6FF5C", "#FFC24F", "#9D7BFF", "#FF7A6B", "#4FFFC1", "#5C8DFF", "#FF5F8F", "#F5F56B", "#7AF0FF", "#D98CFF"]},
+	"neon": {"name": "Neon", "radius": 0.27, "glow": 0.62, "colors": ["#B7F478", "#F99DCD", "#77DCF4", "#F7BA64", "#B8A2FF", "#FF8B78", "#6FE6BF", "#83AFFF", "#F6819D", "#F3E988", "#87EDEB", "#D5A6FF"]},
 	"prism": {"name": "Prism", "radius": 0.34, "glow": 1.3, "colors": ["#FF4D6D", "#FF9F1C", "#FFE14D", "#4DFF88", "#4DD8FF", "#7A5CFF", "#FF5CE1", "#5CFFE4", "#FFB86B", "#B4FF5C"]},
 	"candy": {"name": "Candy", "radius": 0.5, "glow": 0.8, "colors": ["#FF8FB1", "#7FD8FF", "#B9F18C", "#FFD36E", "#C79BFF", "#FF9E7A", "#7FFFD4", "#FFB3E6", "#9FB8FF", "#F7F58A"]},
 	"ember": {"name": "Ember", "radius": 0.3, "glow": 1.4, "colors": ["#FF6A2B", "#FFC145", "#FF3D5A", "#FF9F1C", "#FFD27A", "#E8513A", "#FFB070", "#FF7F50", "#F9E26B", "#FF5E8A"]},
@@ -29,6 +29,11 @@ const STYLES: Dictionary = {
 	"jewel": {"name": "Jewel", "radius": 0.22, "glow": 1.2, "colors": ["#1ED37A", "#E0307A", "#2E7BFF", "#A23BFF", "#FFC21E", "#12C7B4", "#FF5A2E", "#5EA8FF", "#FF3BB0", "#9BE22E"]},
 	"mono": {"name": "Mono", "radius": 0.12, "glow": 0.7, "colors": ["#FFFFFF", "#C9CEF5", "#9AA3E8", "#E0E3FF", "#B3B9F0", "#D6DAFF", "#8E97E0", "#F0F2FF", "#A9B0EE", "#C2C7F7"]},
 }
+
+const LIGHT_TWINS: Array[String] = [
+	"#F084BC", "#7DD8F6", "#A7E878", "#FFC063", "#B9A2FF", "#FF987F",
+	"#65E0C6", "#8FAAFF", "#FF8B9F", "#F8DB68", "#8CD5EC", "#DD93F5",
+]
 
 
 static func theme_id() -> String:
@@ -47,17 +52,20 @@ static func style_id() -> String:
 static func apply() -> void:
 	var t: String = theme_id()
 	if t == "chapters" and original_is_light():
-		# Original colours in daylight: a soft lavender sky, dark text.
-		_set_palette(Color("F3F4FF"), Color("D8DBF6"), Color("2A7BE0"), false, Color("1B1E4B"))
+		# A cream, sky-blue and berry palette for the original Light appearance.
+		_set_palette(Color("FFF8E9"), Color("DCEAFF"), Color("6C40C7"), false, Color("322255"))
+		Style.SURFACE = Color("FFF4FF")
+		Style.PANEL = Color("FFF9F1")
+		Style.BOARD = Color("FFFDFC")
 		return
 	if t == "chapters":
-		_set_palette(Color("1B1F4F"), Color("0A0B22"), Color("4FE3FF"), true, Color("EEF1FF"))
-		Style.CARD = Color("1A1D4D")
-		Style.SURFACE = Color("242862")
-		Style.PANEL = Color("171A45")
-		Style.LIP = Color("080920")
-		Style.BOARD = Color("0C0E2A")
-		Style.MUTED = Color("A9AEE0")
+		_set_palette(Color("1D302C"), Color("0A0F0F"), Color("C8F879"), true, Color("F1F5ED"))
+		Style.CARD = Color("182321")
+		Style.SURFACE = Color("243330")
+		Style.PANEL = Color("131D1C")
+		Style.LIP = Color("0A1010")
+		Style.BOARD = Color("101918")
+		Style.MUTED = Color("A9B8AE")
 		Style.DIM = Color(0.02, 0.02, 0.08, 0.66)
 		return
 	var th: Dictionary = THEMES[t]
@@ -88,27 +96,15 @@ static func _set_palette(top: Color, bottom: Color, accent: Color, dark: bool, i
 		Style.SURFACE = Color.WHITE
 		Style.PANEL = top.lerp(Color.WHITE, 0.4)
 		Style.LIP = bottom.darkened(0.22)
-		# The board stays a dark glass so the neon twins always read.
-		Style.BOARD = ink.darkened(0.35)
+		Style.BOARD = top.lerp(Color.WHITE, 0.72)
 		Style.FIELD = Color(ink, 0.07)
 		Style.CARD_EDGE = Color(ink, 0.12)
 		Style.DIM = Color(ink, 0.45)
 
 
-## Settings › Appearance for the Original colours: "auto" follows the phone's
-## dark mode, "dark" is the night look, "light" the daytime look.
-static func appearance() -> String:
-	var a: String = str(Profile.setting("appearance", "auto"))
-	return a if a in ["auto", "dark", "light"] else "auto"
-
-
+## Appearance applies to the Original colour palette.
 static func original_is_light() -> bool:
-	match appearance():
-		"light":
-			return true
-		"dark":
-			return false
-	return DisplayServer.is_dark_mode_supported() and not DisplayServer.is_dark_mode()
+	return Profile.setting("appearance", "light") == "light"
 
 
 static func theme_ids() -> Array:
@@ -137,8 +133,8 @@ static func sky(chapter: Dictionary) -> Array[Color]:
 	if original_is_light():
 		# Each chapter keeps its hue, as a daytime sky.
 		var hue: Color = chapter.get("accent", Style.AMBER)
-		return [hue.lerp(Color.WHITE, 0.86), hue.lerp(Color.WHITE, 0.64)]
-	return [chapter["sky_top"], chapter["sky_bottom"]]
+		return [Style.DEFAULT_SKY_TOP.lerp(hue, 0.08), Style.DEFAULT_SKY_BOTTOM.lerp(hue, 0.22)]
+	return [Style.DEFAULT_SKY_TOP.lerp(chapter["sky_top"], 0.42), Style.DEFAULT_SKY_BOTTOM.lerp(chapter["sky_bottom"], 0.35)]
 
 
 static func accent(chapter: Dictionary) -> Color:
@@ -147,19 +143,20 @@ static func accent(chapter: Dictionary) -> Color:
 		return Color(THEMES[t]["accent"])
 	var a: Color = chapter.get("accent", Style.AMBER)
 	# Deeper on daytime skies so captions and bars keep their contrast.
-	return a.darkened(0.35) if original_is_light() else a
+	return a.lerp(Color("553498"), 0.62) if original_is_light() else a
 
 
 ## The twin colour for group i.
 static func pair_color(i: int, style: String = "") -> Color:
-	var s: Dictionary = STYLES[style if STYLES.has(style) else style_id()]
-	var cols: Array = s["colors"]
+	var id: String = style if STYLES.has(style) else style_id()
+	var cols: Array = LIGHT_TWINS if not Style.DARK and id == "neon" else STYLES[id]["colors"]
 	return Color(str(cols[posmod(i, cols.size())]))
 
 
 ## Capsule roundness as a fraction of its thickness.
 static func radius(style: String = "") -> float:
-	return float(STYLES[style if STYLES.has(style) else style_id()]["radius"])
+	var id: String = style if STYLES.has(style) else style_id()
+	return 0.37 if not Style.DARK and id == "neon" else float(STYLES[id]["radius"])
 
 
 static func glow(style: String = "") -> float:

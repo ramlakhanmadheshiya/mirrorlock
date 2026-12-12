@@ -1,2 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 48 48"><rect x="5" y="5" width="18" height="18" rx="5" fill="#7A3B57"/><rect x="25" y="5" width="18" height="18" rx="5" fill="#14405A"/><rect x="5" y="25" width="18" height="18" rx="5" fill="#5A2E4C"/><rect x="25" y="25" width="18" height="18" rx="5" fill="#3A1F73"/>
-<circle cx="14" cy="14" r="3.5" fill="#FF8C61"/><circle cx="34" cy="14" r="3.5" fill="#4FC3F7"/><circle cx="14" cy="34" r="3.5" fill="#FF9EC4"/><circle cx="34" cy="34" r="3.5" fill="#FFD45C"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 48 48">
+  <defs><linearGradient id="ink" x2=".2" y2="1"><stop stop-color="#F9A3D5"/><stop offset="1" stop-color="#F9A3D5" stop-opacity=".68"/></linearGradient></defs>
+  <rect x="4" y="5" width="40" height="39" rx="11" fill="#F9A3D5" fill-opacity=".14"/>
+  <rect x="9" y="10" width="30" height="28" rx="6" fill="#273647"/><path d="M10 15a5 5 0 0 1 5-5h19a5 5 0 0 1 5 5v6H10z" fill="url(#ink)"/><path d="M10 22h13v15h-8a5 5 0 0 1-5-5z" fill="#82D9EA"/><path d="M25 22h14v10a5 5 0 0 1-5 5h-9z" fill="#C8F879"/><path d="M14 16h9" stroke="#FCEBF6" stroke-width="2" stroke-linecap="round"/>
+</svg>

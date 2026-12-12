@@ -472,19 +472,33 @@ func _box(fill: Color, border: Color, bw: int, radius: int) -> StyleBoxFlat:
 
 
 func _draw_glass(grid: Rect2) -> void:
-	var outer: Rect2 = grid.grow(PAD * 0.7)
-	draw_texture_rect(Style.glow_texture(), outer.grow(outer.size.x * 0.12), false, Color(accent, 0.07))
-	draw_style_box(_box(Style.BOARD, Color(accent, 0.28), 2, 30), outer)
-	# A faint sheen across the top half of the glass.
-	var sheen: Rect2 = Rect2(outer.position + Vector2(4, 4), Vector2(outer.size.x - 8, outer.size.y * 0.42))
-	draw_style_box(_box(Color(1, 1, 1, 0.025), Color(0, 0, 0, 0), 0, 26), sheen)
+	var frame: Rect2 = grid.grow(PAD * 0.72)
+	var shadow: Rect2 = Rect2(frame.position + Vector2(0, 7), frame.size)
+	var shade: Color = Color(0, 0, 0, 0.32) if Style.DARK else Color(accent, 0.19)
+	draw_style_box(_box(shade, Color.TRANSPARENT, 0, 24), shadow)
+	draw_style_box(_box(Style.BOARD, Color(accent, 0.38), 2, 24), frame)
+	draw_style_box(_box(Color.TRANSPARENT, Color(accent, 0.12), 1, 18), frame.grow(-6))
 	var l: MirrorLevel = state.level
-	var dot: Color = Color(1, 1, 1, 0.07)
+	var horizontal: bool = l.axis == "h" or (l.axis == "t" and l.ops_at(state.moves).has("H"))
 	for y: int in l.h:
 		for x: int in l.w:
-			var r: Rect2 = cell_rect(Vector2i(x, y)).grow(-_cell * 0.08)
-			draw_style_box(_box(Color(1, 1, 1, 0.022), Color(0, 0, 0, 0), 0, int(_cell * 0.18)), r)
-			draw_circle(r.get_center(), maxf(1.5, _cell * 0.03), dot, true, -1.0, true)
+			var r: Rect2 = cell_rect(Vector2i(x, y)).grow(-_cell * 0.055)
+			var alternate: bool = (x + y) % 2 == 0
+			var fill: Color = Color(1, 1, 1, 0.035 if alternate else 0.02)
+			var edge: Color = Color(1, 1, 1, 0.06)
+			var dot: Color = Color(1, 1, 1, 0.13)
+			if not Style.DARK:
+				var first_half: bool = y < l.h / 2.0 if horizontal else x < l.w / 2.0
+				if l.axis == "d":
+					first_half = x < y
+				elif l.axis == "k":
+					first_half = (x < l.w / 2.0) == (y < l.h / 2.0)
+				var tint: Color = Color("F1A5D4") if first_half else Color("92C8FA")
+				fill = Style.BOARD.lerp(tint, 0.25 if alternate else 0.17)
+				edge = Color(tint.darkened(0.18), 0.44)
+				dot = Color(tint.darkened(0.18), 0.62)
+			draw_style_box(_box(fill, edge, 1, int(_cell * 0.13)), r)
+			draw_circle(r.get_center(), maxf(1.25, _cell * 0.025), dot, true, -1.0, true)
 
 
 func _draw_mirror(grid: Rect2) -> void:
@@ -497,7 +511,7 @@ func _draw_mirror(grid: Rect2) -> void:
 		lines = [-PI / 4.0]
 	else:
 		lines = [_axis_angle]
-	var col: Color = accent.lerp(Color.WHITE, 0.25)
+	var col: Color = accent.lerp(Color.WHITE, 0.25) if Style.DARK else accent
 	var breath: float = 0.75 + 0.25 * sin(_t * 2.2)
 	for ang: float in lines:
 		var dir: Vector2 = Vector2(sin(ang), cos(ang))
@@ -516,7 +530,7 @@ func _draw_mirror(grid: Rect2) -> void:
 		draw_line(a, b, Color(col, 0.22 * breath), _cell * 0.16, true)
 		draw_line(a, b, Color(col, 0.95), maxf(2.0, _cell * 0.045), true)
 		# A spark of light running along the mirror.
-		var k: float = fmod(_t * 0.32 + ang, 1.0)
+		var k: float = fposmod(_t * 0.32 + ang, 1.0)
 		var sp: Vector2 = a.lerp(b, k)
 		draw_texture_rect(Style.glow_texture(), Rect2(sp - Vector2(_cell, _cell) * 0.5, Vector2(_cell, _cell)), false, Color(col, 0.55))
 		for end: Vector2 in [a, b]:
@@ -535,25 +549,14 @@ func _draw_stones() -> void:
 			fade = float(_stone_fade[key])
 		var r: Rect2 = cell_rect(Vector2i(s.x, s.y)).grow(-_cell * 0.12)
 		var c: Vector2 = r.get_center()
-		var rad: float = r.size.x * 0.5 * (1.0 + 0.3 * (1.0 - fade))
-		var pts: PackedVector2Array = PackedVector2Array()
-		for k: int in 7:
-			var ang: float = TAU * float(k) / 7.0 + 0.3
-			var wob: float = 0.88 + 0.12 * sin(float(k) * 2.3 + float(s.x * 3 + s.y))
-			pts.append(c + Vector2(cos(ang), sin(ang)) * rad * wob)
-		draw_colored_polygon(pts, Color("3A4066", fade))
-		var hi: PackedVector2Array = PackedVector2Array()
-		for p: Vector2 in pts:
-			hi.append(c + (p - c) * 0.78 + Vector2(0, -rad * 0.08))
-		draw_colored_polygon(hi, Color("586091", fade))
-		pts.append(pts[0])
-		draw_polyline(pts, Color("1E2340", fade), 2.0, true)
+		var art_rect: Rect2 = r.grow(_cell * 0.1 * (1.0 - fade))
+		draw_texture_rect(UIKit.art("stone" if Style.DARK else "stone_light"), art_rect, false, Color(1, 1, 1, fade))
 		if left > 0:
 			var f: Font = UIKit.font(800)
-			var fs: int = int(_cell * 0.42)
+			var fs: int = int(_cell * 0.35)
 			var txt: String = str(left)
 			var w: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			draw_string(f, Vector2(c.x - w * 0.5, c.y + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("E8EBFF", fade))
+			draw_string(f, Vector2(c.x - w * 0.5, c.y + _cell * 0.07 + (f.get_ascent(fs) - f.get_descent(fs)) * 0.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("E8EBFF", fade))
 
 
 func _draw_piece(i: int) -> void:
@@ -573,12 +576,13 @@ func _draw_piece(i: int) -> void:
 	if locked:
 		glow_a *= 0.4
 	draw_texture_rect(Style.glow_texture(), r.grow(thick * 0.55), false, Color(col, glow_a))
-	var body: Color = col if not locked else col.lerp(Color("2A2E55"), 0.55)
-	draw_style_box(_box(Color(body.darkened(0.35), a), Color(0, 0, 0, 0), 0, radius), Rect2(r.position + Vector2(0, thick * 0.06), r.size))
-	draw_style_box(_box(Color(body, a), Color(0, 0, 0, 0), 0, radius), r)
-	# Top highlight.
-	var hl: Rect2 = Rect2(r.position + Vector2(thick * 0.12, thick * 0.08), Vector2(r.size.x - thick * 0.24, r.size.y * 0.32))
-	draw_style_box(_box(Color(1, 1, 1, 0.22 * a), Color(0, 0, 0, 0), 0, maxi(2, radius / 2)), hl)
+	var body: Color = col if not locked else col.lerp(Color("20292B"), 0.5)
+	var shadow: Rect2 = Rect2(r.position + Vector2(0, thick * 0.1), r.size)
+	draw_style_box(_box(Color(body.darkened(0.55), a), Color.TRANSPARENT, 0, radius), shadow)
+	var edge: Color = body.lightened(0.55) if Style.DARK else body.darkened(0.22)
+	draw_style_box(_box(Color(body, a), Color(edge, 0.86 * a), 2, radius), r)
+	var top_edge: Rect2 = Rect2(r.position + Vector2(thick * 0.12, thick * 0.075), Vector2(r.size.x - thick * 0.24, thick * 0.09))
+	draw_style_box(_box(Color(Color.WHITE, 0.32 * a), Color.TRANSPARENT, 0, 3), top_edge)
 	# Chevrons, one per cell, pointing the way it will slide.
 	var ink: Color = Color(Style.PAPER_INK, 0.82 * a)
 	var cells: int = int(p["n"])
@@ -593,12 +597,12 @@ func _draw_piece(i: int) -> void:
 		if locked or la > 0.01:
 			var s: float = _cell * 0.5 * (1.0 + 0.4 * (1.0 - la))
 			var ctr: Vector2 = r.get_center()
-			draw_circle(ctr, s * 0.62, Color("15183A", 0.92 * la), true, -1.0, true)
+			draw_circle(ctr, s * 0.62, Color("171F21", 0.92 * la), true, -1.0, true)
 			draw_texture_rect(UIKit.art("lock"), Rect2(ctr - Vector2(s, s) * 0.5, Vector2(s, s)), false, Color(1, 1, 1, la))
 	if int(p["key"]) >= 0:
 		var s2: float = _cell * 0.46
 		var kc: Vector2 = r.get_center() - d * _cell * 0.18 * float(cells - 1)
-		draw_circle(kc, s2 * 0.62, Color("15183A", 0.85 * a), true, -1.0, true)
+		draw_circle(kc, s2 * 0.62, Color("171F21", 0.85 * a), true, -1.0, true)
 		draw_texture_rect(UIKit.art("key"), Rect2(kc - Vector2(s2, s2) * 0.5, Vector2(s2, s2)), false, Color(1, 1, 1, a))
 	# Hint: a pulsing ring around the safe group.
 	if _hint & (1 << i):

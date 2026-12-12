@@ -3,13 +3,13 @@ extends Control
 ## mirror and twins zipping away from it, the name and a plain line about the
 ## game. Rendered by tools/render_feature_graphic.tscn.
 
-const TOP: Color = Color("#262B78")
-const BOTTOM: Color = Color("#0B0C24")
-const WHITE: Color = Color("#EEF1FF")
-const CYAN: Color = Color("#4FE3FF")
-const PINK: Color = Color("#FF5FD2")
-const LIME: Color = Color("#B6FF5C")
-const AMBER: Color = Color("#FFC24F")
+const TOP: Color = Color("#294641")
+const BOTTOM: Color = Color("#0A0F0F")
+const WHITE: Color = Color("#F1F5ED")
+const CYAN: Color = Color("#C8F879")
+const PINK: Color = Color("#F99DCD")
+const LIME: Color = Color("#77DCF4")
+const AMBER: Color = Color("#F7BA64")
 
 
 func _draw() -> void:
@@ -17,15 +17,13 @@ func _draw() -> void:
 	draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, 0), r.end, Vector2(0, r.end.y)]),
 		PackedColorArray([TOP, BOTTOM, BOTTOM, TOP]))
 	var glow: Texture2D = Style.glow_texture()
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = 3
-	for i: int in 50:
-		draw_circle(Vector2(rng.randf() * size.x, rng.randf() * size.y), rng.randf_range(0.8, 2.0), Color(WHITE, 0.3), true, -1.0, true)
+	for offset: int in [-80, 0, 80]:
+		draw_line(Vector2(620 + offset, 0), Vector2(880 + offset, size.y), Color(WHITE, 0.06), 1.0, true)
 	# The board.
 	var board: Rect2 = Rect2(70, 60, 380, 380)
 	draw_texture_rect(glow, board.grow(80), false, Color(CYAN, 0.10))
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color("0C0E2A")
+	sb.bg_color = Color("101918")
 	sb.set_corner_radius_all(30)
 	sb.border_color = Color(CYAN, 0.35)
 	sb.set_border_width_all(2)
@@ -52,12 +50,9 @@ func _draw() -> void:
 	var title: Font = UIKit.font(700)
 	draw_string(title, Vector2(500, 230), "Mirrorlock", HORIZONTAL_ALIGNMENT_LEFT, -1, 92, WHITE)
 	draw_line(Vector2(500, 248), Vector2(960, 248), Color(CYAN, 0.9), 3.0, true)
-	draw_set_transform(Vector2(0, 248.0 * 1.55), 0.0, Vector2(1, -0.55))
-	draw_string(title, Vector2(500, 230), "Mirrorlock", HORIZONTAL_ALIGNMENT_LEFT, -1, 92, Color(CYAN, 0.2))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var body: Font = UIKit.font(500)
-	draw_string(body, Vector2(504, 340), "A mirrored twin escape puzzle.", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(1, 1, 1, 0.8))
-	draw_string(body, Vector2(504, 388), "Tap one twin. Both escape.", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PINK.lerp(Color.WHITE, 0.25))
+	draw_string(body, Vector2(504, 309), "A mirrored twin escape puzzle.", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(1, 1, 1, 0.8))
+	draw_string(body, Vector2(504, 353), "Tap one twin. Both escape.", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PINK.lerp(Color.WHITE, 0.25))
 
 
 func _cap(c: Vector2, d: Vector2, length: float, thick: float, col: Color, zipping: bool) -> void:
@@ -72,10 +67,10 @@ func _cap(c: Vector2, d: Vector2, length: float, thick: float, col: Color, zippi
 	draw_texture_rect(Style.glow_texture(), r.grow(thick * 0.6), false, Color(col, 0.4))
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
 	sb.bg_color = col
-	sb.set_corner_radius_all(int(thick * 0.5))
+	sb.set_corner_radius_all(int(thick * 0.27))
 	sb.anti_aliasing = true
 	draw_style_box(sb, r)
 	var nn: Vector2 = Vector2(-d.y, d.x)
 	var s: float = thick * 0.26
 	var cc: Vector2 = c + d * (length - thick) * 0.5
-	draw_polyline(PackedVector2Array([cc - d * s * 0.55 + nn * s, cc + d * s * 0.45, cc - d * s * 0.55 - nn * s]), Color("#12143A", 0.85), thick * 0.12, true)
+	draw_polyline(PackedVector2Array([cc - d * s * 0.55 + nn * s, cc + d * s * 0.45, cc - d * s * 0.55 - nn * s]), Color("#101718", 0.85), thick * 0.12, true)

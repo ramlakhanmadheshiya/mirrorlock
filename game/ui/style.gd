@@ -1,34 +1,33 @@
 class_name Style
 extends RefCounted
-## Design tokens: colours, sizes and shared textures. Deep night, a glass
-## board and neon twins.
+## Design tokens shared by every screen, overlay and board.
 
 ## Theme-driven colours. They start as the "Original" night palette and are
 ## replaced as a set by Look.apply() when the player picks a colour theme, so
 ## the whole app changes, not just the text: sky, cards, buttons, panels and tiles.
-static var INK: Color = Color("EEF1FF")
-static var MUTED: Color = Color("A9AEE0")
-static var CARD: Color = Color("1A1D4D")
+static var INK: Color = Color("F1F5ED")
+static var MUTED: Color = Color("A9B8AE")
+static var CARD: Color = Color("182321")
 static var CARD_EDGE: Color = Color(1, 1, 1, 0.10)
 static var FIELD: Color = Color(1, 1, 1, 0.07)
 ## Raised surfaces: soft buttons, shop rows, chips.
-static var SURFACE: Color = Color("242862")
+static var SURFACE: Color = Color("243330")
 ## The darker edge under raised surfaces.
-static var LIP: Color = Color("080920")
+static var LIP: Color = Color("0A1010")
 ## Flat panels: the HEARTS strip, the daily card.
-static var PANEL: Color = Color("171A45")
+static var PANEL: Color = Color("131D1C")
 ## The board's glass.
-static var BOARD: Color = Color("0C0E2A")
-static var AMBER: Color = Color("4FE3FF")
+static var BOARD: Color = Color("101918")
+static var AMBER: Color = Color("C8F879")
 static var DIM: Color = Color(0.02, 0.02, 0.08, 0.66)
-static var DEFAULT_SKY_TOP: Color = Color("1B1F4F")
-static var DEFAULT_SKY_BOTTOM: Color = Color("0A0B22")
+static var DEFAULT_SKY_TOP: Color = Color("1D302C")
+static var DEFAULT_SKY_BOTTOM: Color = Color("0A0F0F")
 ## False for light themes (dark text, no stars in the sky).
 static var DARK: bool = true
 
 ## Fixed colours that read on any theme.
 const PAPER: Color = Color("F4F5FF")
-const PAPER_INK: Color = Color("12143A")
+const PAPER_INK: Color = Color("101718")
 const GOLD: Color = Color("FFD45C")
 const ERROR: Color = Color("FF4F6A")
 const HEART: Color = Color("FF4F7B")
@@ -44,7 +43,7 @@ const CLOSE_BUTTON: float = 72.0
 
 const GUTTER: int = 24
 const MAX_WIDTH: int = 720
-const RADIUS: int = 28
+const RADIUS: int = 20
 
 const SIZE_HERO: int = 76
 const SIZE_H1: int = 48
@@ -52,6 +51,10 @@ const SIZE_H2: int = 36
 const SIZE_BODY: int = 28
 const SIZE_SMALL: int = 23
 const SIZE_CAPTION: int = 19
+
+
+static func reward_ink() -> Color:
+	return GOLD if DARK else Color("805012")
 
 
 static var _glow: Texture2D

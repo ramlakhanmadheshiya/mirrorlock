@@ -1,5 +1,5 @@
 extends Screen
-## All 16 chapters as a calm vertical list, each card in its own colours.
+## All chapters in a vertical list, each card in its own colours.
 
 var _first: Control
 

@@ -37,7 +37,7 @@ func build() -> void:
 	if coins > 0:
 		var coin_row: HBoxContainer = UIKit.hbox(12)
 		coin_row.add_child(UIKit.art_rect("coin", 52))
-		var amount: Label = UIKit.label("+0", 40, Style.GOLD, 700)
+		var amount: Label = UIKit.label("+0", 40, Style.reward_ink(), 700)
 		amount.name = "Reward"
 		coin_row.add_child(amount)
 		body.add_child(coin_row)

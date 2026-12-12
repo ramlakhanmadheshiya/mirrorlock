@@ -29,8 +29,8 @@ func _draw() -> void:
 	var box: Rect2 = Rect2((size - Vector2(s, s)) / 2.0, Vector2(s, s))
 	var c: Vector2 = box.get_center()
 	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = Color("0C0E2A", 0.85)
-	sb.set_corner_radius_all(int(s * 0.24))
+	sb.bg_color = Color("101918", 0.91)
+	sb.set_corner_radius_all(int(s * 0.17))
 	sb.border_color = Color(color, 0.35 * lit + 0.1)
 	sb.set_border_width_all(2)
 	sb.anti_aliasing = true
@@ -68,17 +68,15 @@ func _draw() -> void:
 		var f: Font = UIKit.font(800)
 		var fs: int = int(s * 0.2)
 		var w: float = f.get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string(f, Vector2(box.end.x - w - s * 0.1, box.end.y - s * 0.1), number, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(Style.INK, 0.5 + 0.4 * lit))
+		draw_string(f, Vector2(box.end.x - w - s * 0.1, box.end.y - s * 0.1), number, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("F1F5ED", 0.5 + 0.4 * lit))
 
 
 func _cap(c: Vector2, d: Vector2, length: float, thick: float, col: Color) -> void:
 	var dd: Vector2 = d.normalized()
 	var n: Vector2 = Vector2(-dd.y, dd.x)
-	var a: Vector2 = c - dd * (length - thick) * 0.5
-	var b: Vector2 = c + dd * (length - thick) * 0.5
-	draw_texture_rect(Style.glow_texture(), Rect2(c - Vector2(length, length) * 0.9, Vector2(length, length) * 1.8), false, Color(col, 0.25 * col.a))
-	draw_line(a, b, col, thick, true)
-	draw_circle(a, thick * 0.5, col, true, -1.0, true)
-	draw_circle(b, thick * 0.5, col, true, -1.0, true)
+	var a: Vector2 = c - dd * (length * 0.5)
+	var b: Vector2 = c + dd * (length * 0.5)
+	var half: Vector2 = n * (thick * 0.5)
+	draw_colored_polygon(PackedVector2Array([a + half, b + half, b - half, a - half]), col)
 	var s: float = thick * 0.3
 	draw_polyline(PackedVector2Array([c - dd * s * 0.5 + n * s, c + dd * s * 0.5, c - dd * s * 0.5 - n * s]), Color(Style.PAPER_INK, 0.8 * col.a), maxf(1.5, thick * 0.14), true)

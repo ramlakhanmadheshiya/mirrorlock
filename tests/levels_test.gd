@@ -27,11 +27,14 @@ func _init() -> void:
 	var tiers: Array = plan["difficulty"]["tiers"]
 	var ids: Dictionary = {}
 	var total: int = 0
+	var harder_boards: int = 0
 	for ci: int in chapters.size():
 		var ch: Dictionary = chapters[ci]
 		var levels: Array = _load(t, ch["id"])
 		t.eq(levels.size(), per, "%s has %d levels" % [ch["id"], per])
 		var scores: Array[float] = []
+		var blocker_cells: Dictionary = {}
+		var prior_stones: Array[Vector2i] = []
 		for i: int in levels.size():
 			var lv: MirrorLevel = MirrorLevel.from_dict(levels[i])
 			var n: int = i + 1
@@ -39,7 +42,32 @@ func _init() -> void:
 			t.ok(not ids.has(lv.id), "unique id %s" % lv.id)
 			ids[lv.id] = true
 			_check_level(t, lv, ci, n)
-			var a: Dictionary = MirrorSolver.analyse(MirrorRules.new(lv))
+			if _check_campaign_stones(t, lv, n, ch["gen"]["campaign_stones"]):
+				harder_boards += 1
+			var cells: Array[Vector2i] = []
+			for stone: Vector3i in lv.stones:
+				var cell: Vector2i = Vector2i(stone.x, stone.y)
+				cells.append(cell)
+				blocker_cells[cell] = true
+			cells.sort()
+			t.ok(cells != prior_stones, "%s moves the blockers from the previous level" % lv.id)
+			prior_stones = cells
+			if ch["id"] == "reflect" and n <= 3:
+				_check_opening_blocker(t, lv)
+			var rules: MirrorRules = MirrorRules.new(lv)
+			var a: Dictionary = MirrorSolver.analyse(rules)
+			if ch["id"] == "reflect" and n == 16:
+				var openings: Array = rules.groups_now(rules.full_mask, 0).filter(func(group: Array) -> bool: return bool(group[1]))
+				t.eq(openings.size(), 1, "Reflect 16 has one safe opening group")
+				t.ok(int(a["forced"]) >= 3, "Reflect 16 needs a sequence of forced moves")
+			if n >= 11:
+				var minimum: int = 5 if n < 16 else (6 if n < 21 else (7 if n < 31 else 9))
+				if lv.axis == "k":
+					minimum -= 1
+				if lv.axis == "t":
+					minimum = mini(minimum, 8)
+				t.ok(lv.stones.size() >= 2, "%s has multiple blockers by level 11" % lv.id)
+				t.ok(int(a["moves"]) >= minimum, "%s has a longer solution for its stage" % lv.id)
 			var score: float = LevelGenerator.score_of(lv, a)
 			t.ok(absf(score - lv.score) < 0.011, "%s: stored score matches (%.2f vs %.2f)" % [lv.id, lv.score, score])
 			if n >= 2:
@@ -54,6 +82,8 @@ func _init() -> void:
 		# is harder on average than the tier before.
 		for k: int in range(1, scores.size()):
 			t.ok(scores[k] > scores[k - 1], "%s: level %d is harder than level %d (%.2f > %.2f)" % [ch["id"], k + 1, k, scores[k], scores[k - 1]])
+			t.ok(scores[k] - scores[k - 1] <= float(ch["gen"]["max_score_step"]), "%s %d raises difficulty gradually" % [ch["id"], k + 1])
+		t.ok(blocker_cells.size() >= 16, "%s uses a range of blocker positions" % ch["id"])
 		var prev_mean: float = -1.0
 		for tier: Dictionary in tiers:
 			var sum: float = 0.0
@@ -65,6 +95,7 @@ func _init() -> void:
 			prev_mean = sum / cnt
 		t.eq(scores.max(), scores[39], "%s: level 40 is the hardest" % ch["id"])
 	t.eq(total, 360, "360 levels in all")
+	t.ok(harder_boards >= 70, "the campaign regularly uses extra stones or extended countdowns")
 	_check_daily(t, plan)
 	quit(t.report())
 
@@ -115,6 +146,53 @@ func _check_level(t: Check, lv: MirrorLevel, ci: int, n: int) -> void:
 		t.ok(bool(r.get("ok", false)), "%s: solver tap %d is safe" % [id, i])
 	t.ok(s2.is_complete(), "%s completes" % id)
 	t.eq(s2.stars(), 3, "%s: a clean solve earns three stars" % id)
+
+
+## Campaign stones never occupy a reflected counterpart, including either
+## phase of a turning mirror or any of Kaleido's other quadrants.
+func _check_campaign_stones(t: Check, level: MirrorLevel, n: int, tiers: Array) -> bool:
+	var expected: int = 1
+	var max_wait: int = 1
+	for tier: Array in tiers:
+		if n >= int(tier[0]):
+			expected = int(tier[1])
+			max_wait = int(tier[2])
+	var extra: int = 0 if n < 11 else (1 if n < 16 else (2 if n < 21 else 3))
+	var extension: int = max_wait if n <= 5 else (2 if n < 11 else mini(9, 4 + (n - 11) / 5))
+	t.ok(level.stones.size() >= expected and level.stones.size() <= expected + extra, "%s: blocker count matches its stage" % level.id)
+	var harder: bool = level.stones.size() > expected
+	t.ok(LevelGenerator.stones_matter(level, true), "%s: a group is stopped on only one side" % level.id)
+	var mirrors: Array[String] = level.ops_at(0)
+	if level.axis == "t":
+		mirrors.append_array(level.ops_at(1))
+	for stone: Vector3i in level.stones:
+		var cell: Vector2i = Vector2i(stone.x, stone.y)
+		t.ok(stone.z <= maxi(max_wait, extension), "%s: countdown fits its stage" % level.id)
+		harder = harder or stone.z > max_wait
+		for op: String in mirrors:
+			var opposite: Vector2i = level.mirror_cell(cell, op)
+			t.ok(not level.stones.any(func(s: Vector3i) -> bool: return Vector2i(s.x, s.y) == opposite), "%s: no blocker reflected by %s" % [level.id, op])
+	return harder
+
+
+## Tapping the twin with the clear exit should still bump, then work after a
+## successful move elsewhere. This is the lesson of the opening boards.
+func _check_opening_blocker(t: Check, level: MirrorLevel) -> void:
+	t.eq(level.stones.size(), 1, "%s has one stone on just one side" % level.id)
+	var state: PlayState = PlayState.new(level)
+	for i: int in state.rules.count:
+		var g: int = state.rules.group(i, state.present, state.moves)
+		var reason: Dictionary = state.rules.explain(g, state.present, state.moves)
+		if state.rules.stone_wait[i] > 0 or reason.get("reason") != "stone":
+			continue
+		var blocked: Dictionary = state.tap(i)
+		t.eq(blocked["reason"], "stone", "%s: the other twin's stone blocks the clear twin" % level.id)
+		t.eq(state.hearts_left(), 2, "%s: the player loses one heart" % level.id)
+		t.eq(state.moves, 0, "%s: a failed move doesn't chip the stone" % level.id)
+		state.tap(state.hint_piece())
+		t.ok(state.tap(i).get("ok", false), "%s: the pair can escape once the stone crumbles" % level.id)
+		return
+	t.ok(false, "%s has a twin that is blocked only on its partner's side" % level.id)
 
 
 ## Daily puzzles are built on the phone from the date. Check a full year:

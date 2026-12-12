@@ -1,5 +1,5 @@
 extends Screen
-## The shop, like Single Shot's: every pack with a live preview, its price and
+## Every pack has a live preview, its price and
 ## whether it's yours (tap for its card), then Coins, Level keys and the Tip jar
 ## as rows that open their own cards, and Restore purchases.
 
@@ -8,7 +8,7 @@ var _status: Label
 
 
 func build() -> void:
-	body.add_child(header("Shop", "Coins · packs · keys"))
+	body.add_child(header("Shop"))
 	body.add_child(chip_row([UIKit.chapter_key_chip(), UIKit.key_chip(), UIKit.coin_chip()]))
 	var scroll: TouchScroll = TouchScroll.new()
 	scroll.name = "Scroll"
@@ -17,15 +17,15 @@ func build() -> void:
 	var list: VBoxContainer = UIKit.vbox(16)
 	list.name = "List"
 	scroll.set_content(list)
-	list.add_child(UIKit.para("Every level in Mirrorlock opens by playing.\nThese are extras, and they help me make more.", Style.SIZE_SMALL, Style.MUTED))
+	list.add_child(UIKit.caption("Packs", Style.MUTED, Style.SIZE_CAPTION, HORIZONTAL_ALIGNMENT_LEFT))
 	for id: String in Store.PRODUCTS:
 		var row: Button = _product_row(id)
 		list.add_child(row)
 		_rows[id] = row
 
-	list.add_child(UIKit.caption("Coins, keys and thanks", Style.AMBER, Style.SIZE_CAPTION, HORIZONTAL_ALIGNMENT_LEFT))
+	list.add_child(UIKit.caption("Coins and keys", Style.AMBER, Style.SIZE_CAPTION, HORIZONTAL_ALIGNMENT_LEFT))
 	list.add_child(_link_row("chapter_keys", "Chapter keys", "Open a locked chapter now · up to 5 at a time", "Product_chapter_keys", func() -> void: app.open(ChapterKeyCard.new())))
-	list.add_child(_link_row("coins", "Coins", "Bags of 300 to 6,000 · free coins from a video", "Product_coins", func() -> void: app.open(CoinsCard.new())))
+	list.add_child(_link_row("coins", "Coins", "Bags of 100 to 6,000 · free coins from a video", "Product_coins", func() -> void: app.open(CoinsCard.new())))
 	list.add_child(_link_row("keys", "Level keys", "Open any locked level · 10% off for 5+", "Product_keys", func() -> void: app.open(KeysCard.new())))
 	var n: int = Profile.tips_given()
 	list.add_child(_link_row("tips", "Tip jar", "Say thanks, as often as you like" if n == 0 else "You've tipped %d %s. Thank you ♥" % [n, "time" if n == 1 else "times"], "TipJar", func() -> void: app.open(TipCard.new())))
@@ -73,7 +73,7 @@ func refresh() -> void:
 			tag.add_theme_color_override("font_color", Style.SUCCESS)
 		else:
 			tag.text = Store.price(id)
-			tag.add_theme_color_override("font_color", Style.GOLD)
+			tag.add_theme_color_override("font_color", Style.reward_ink())
 		var clock: String = Profile.trial_clock(id)
 		sub.text = "" if clock.is_empty() or Profile.bought(id) else "trial · %s left" % clock
 
@@ -112,8 +112,6 @@ func _product_row(id: String) -> Button:
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(text)
-	if featured:
-		text.add_child(UIKit.caption("Best value · save %d%%" % Store.complete_saving(), Style.AMBER, 16, HORIZONTAL_ALIGNMENT_LEFT))
 	text.add_child(UIKit.label(str(info["name"]), 30, Style.INK, 600, HORIZONTAL_ALIGNMENT_LEFT))
 	var blurb: Label = UIKit.label(str(info["blurb"]), 20, Style.MUTED, 400, HORIZONTAL_ALIGNMENT_LEFT)
 	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -121,7 +119,7 @@ func _product_row(id: String) -> Button:
 	var right: VBoxContainer = UIKit.vbox(0)
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var price: Label = UIKit.label("", 26, Style.GOLD, 700, HORIZONTAL_ALIGNMENT_RIGHT)
+	var price: Label = UIKit.label("", 26, Style.reward_ink(), 700, HORIZONTAL_ALIGNMENT_RIGHT)
 	price.name = "Price"
 	right.add_child(price)
 	var trial: Label = UIKit.label("", 15, Style.AMBER, 700, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -170,9 +168,9 @@ func _link_row(preview: String, title: String, sub: String, node_name: String, c
 
 ## Pressable card style for shop rows (an outline marks the featured pack).
 static func _style_row(b: Button, fill: Color, outline: Color) -> void:
-	var lip_c: Color = Style.LIP
-	b.add_theme_stylebox_override("normal", UIKit.lip_box(fill, 30, lip_c, 7, Vector2(8, 8), false, outline))
-	b.add_theme_stylebox_override("hover", UIKit.lip_box(fill.lightened(0.05), 30, lip_c, 7, Vector2(8, 8), false, outline))
-	b.add_theme_stylebox_override("pressed", UIKit.lip_box(fill.darkened(0.05), 30, lip_c, 7, Vector2(8, 8), true, outline))
-	b.add_theme_stylebox_override("hover_pressed", UIKit.lip_box(fill.darkened(0.05), 30, lip_c, 7, Vector2(8, 8), true, outline))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var edge: Color = Style.CARD_EDGE if outline == Color.TRANSPARENT else outline
+	b.add_theme_stylebox_override("normal", UIKit.box(fill, Style.RADIUS, edge, 2))
+	b.add_theme_stylebox_override("hover", UIKit.box(fill.lightened(0.05), Style.RADIUS, edge, 2))
+	b.add_theme_stylebox_override("pressed", UIKit.box(fill.darkened(0.05), Style.RADIUS, edge, 2))
+	b.add_theme_stylebox_override("hover_pressed", UIKit.box(fill.darkened(0.05), Style.RADIUS, edge, 2))
+	b.add_theme_stylebox_override("focus", UIKit.box(Color.TRANSPARENT, Style.RADIUS, Style.AMBER, 3))

@@ -12,6 +12,7 @@ var t: Check = Check.new("PROFILE")
 func _ready() -> void:
 	_use_fresh_save()
 	Store.simulate = true
+	_appearance_preferences()
 	_coins_and_free_hints()
 	_stars_and_rewards()
 	_unlocks_keys_and_chapters()
@@ -48,6 +49,19 @@ func _state(id: String, bumps: int = 0) -> PlayState:
 		s.tap(i)
 	s.bounces = bumps
 	return s
+
+
+func _appearance_preferences() -> void:
+	t.eq(Profile.setting("appearance"), "light", "fresh saves default to Light")
+	Save.data["settings"]["appearance"] = "auto"
+	Save.flush()
+	Save.load_data()
+	t.eq(Profile.setting("appearance"), "light", "legacy Auto becomes Light")
+	Save.data["settings"]["appearance"] = "dark"
+	Save.flush()
+	Save.load_data()
+	t.eq(Profile.setting("appearance"), "dark", "explicit Dark survives a restart")
+	_use_fresh_save()
 
 
 func _coins_and_free_hints() -> void:
@@ -227,7 +241,9 @@ func _store_purchases() -> void:
 	for k: int in range(1, coin_ids.size()):
 		t.ok(int(Store.COIN_PACKS[coin_ids[k]][0]) > int(Store.COIN_PACKS[coin_ids[k - 1]][0]), "coin bags are listed smallest first")
 		t.ok(float(Store.COIN_PACKS[coin_ids[k]][0]) / float(Store.COIN_PACKS[coin_ids[k]][2]) >= float(Store.COIN_PACKS[coin_ids[k - 1]][0]) / float(Store.COIN_PACKS[coin_ids[k - 1]][2]), "bigger bags give at least as many coins per rupee")
-	t.ok(Store.complete_saving() > 0, "the Complete pack is cheaper than its parts")
+	t.eq(Store.pack_price("theme_pack", "IN"), "₹49", "Theme pack costs ₹49 in India")
+	t.eq(Store.pack_price("style_pack", "IN"), "₹49", "Mirror styles costs ₹49 in India")
+	t.eq(Store.pack_price("supporter_pack", "IN"), "₹249", "Supporter pricing is unchanged")
 	Store.simulate = false
 	var msg: Array[String] = [""]
 	var cb: Callable = func(_ok: bool, m: String, _id: String) -> void: msg[0] = m

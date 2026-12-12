@@ -46,10 +46,10 @@ func _ready() -> void:
 	icon.position = Vector2(72, 60)
 	icon.size = Vector2(104, 104)
 	add_child(icon)
-	_label("Mirrorlock", 58, Color("EEF1FF"), 700, Vector2(196, 74), Vector2(520, 76), HORIZONTAL_ALIGNMENT_LEFT)
+	_label("Mirrorlock", 58, Color("F1F5ED"), 700, Vector2(196, 74), Vector2(520, 76), HORIZONTAL_ALIGNMENT_LEFT)
 	var daily: bool = not str(info.get("daily", "")).is_empty()
 	_label("Daily Mirror" if daily else "Level %d" % int(info["number"]), 36, accent, 800, Vector2(560, 66), Vector2(448, 50), HORIZONTAL_ALIGNMENT_RIGHT)
-	_label(str(info["chapter"]) if not daily else str(info["daily"]), 30, Color("A9AEE0"), 600, Vector2(560, 116), Vector2(448, 44), HORIZONTAL_ALIGNMENT_RIGHT)
+	_label(str(info["chapter"]) if not daily else str(info["daily"]), 30, Color("A9B8AE"), 600, Vector2(560, 116), Vector2(448, 44), HORIZONTAL_ALIGNMENT_RIGHT)
 	# The board as it started.
 	var lv: MirrorLevel = info["level"]
 	var board: BoardView = BoardView.new()
@@ -65,9 +65,9 @@ func _ready() -> void:
 	stars.size = Vector2(1080, 110)
 	add_child(stars)
 	stars.show_now(int(info["stars"]))
-	_label(str(info["title"]), 64, Color("EEF1FF"), 700, Vector2(0, 1110), Vector2(1080, 80))
-	_label(str(info["verdict"]), 30, Color("A9AEE0"), 500, Vector2(0, 1186), Vector2(1080, 44))
-	_label("Can you free every twin?", 34, Color("EEF1FF"), 700, Vector2(72, 1240), Vector2(760, 48), HORIZONTAL_ALIGNMENT_LEFT)
+	_label(str(info["title"]), 64, Color("F1F5ED"), 700, Vector2(0, 1110), Vector2(1080, 80))
+	_label(str(info["verdict"]), 30, Color("A9B8AE"), 500, Vector2(0, 1186), Vector2(1080, 44))
+	_label("Can you free every twin?", 34, Color("F1F5ED"), 700, Vector2(72, 1240), Vector2(760, 48), HORIZONTAL_ALIGNMENT_LEFT)
 	_label(SITE, 30, accent, 700, Vector2(72, 1284), Vector2(760, 44), HORIZONTAL_ALIGNMENT_LEFT)
 	var qr: TextureRect = TextureRect.new()
 	qr.texture = load("res://assets/share/qr.png")
@@ -88,14 +88,13 @@ func _label(text: String, fs: int, col: Color, weight: int, pos: Vector2, sz: Ve
 
 
 func _draw() -> void:
-	# Always the night look, whatever the theme, so the neon reads in any feed.
-	var sky: Array = info.get("sky", [Color("1B1F4F"), Color("0A0B22")])
-	var top: Color = sky[0] if (sky[0] as Color).get_luminance() < 0.5 else Color("1B1F4F")
-	var bottom: Color = sky[1] if (sky[1] as Color).get_luminance() < 0.5 else Color("0A0B22")
+	# Choose a dark backdrop for contrast with the share card’s light labels.
+	var sky: Array = info.get("sky", [Color("1D302C"), Color("0A0F0F")])
+	var top: Color = sky[0] if (sky[0] as Color).get_luminance() < 0.5 else Color("1D302C")
+	var bottom: Color = sky[1] if (sky[1] as Color).get_luminance() < 0.5 else Color("0A0F0F")
 	var r: Rect2 = Rect2(Vector2.ZERO, size)
 	draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, 0), r.end, Vector2(0, r.end.y)]), PackedColorArray([top, top, bottom, bottom]))
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = 11
-	for i: int in 70:
-		draw_circle(Vector2(rng.randf() * size.x, rng.randf() * size.y), rng.randf_range(1.2, 3.2), Color("EEF1FF", 0.3), true, -1.0, true)
+	for side: float in [-1.0, 1.0]:
+		var x: float = size.x * 0.5 + side * 420.0
+		draw_line(Vector2(x, 194), Vector2(x - side * 74.0, 1130), Color(1, 1, 1, 0.09), 1.0, true)
 	draw_line(Vector2(72, 1226), Vector2(840, 1226), Color(1, 1, 1, 0.14), 2.0, true)

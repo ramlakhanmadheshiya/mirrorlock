@@ -43,7 +43,7 @@ def env_ad(t, attack, decay):
     return math.exp(-(t - attack) / decay)
 
 
-def add_bell(out, sr, start, freq, dur, amp, decay=0.45, partials=((1, 1.0), (2.0, 0.35), (3.01, 0.12), (4.2, 0.06))):
+def add_bell(out, sr, start, freq, dur, amp, decay=0.45, partials=((1, 1.0), (2.0, 0.22), (2.74, 0.09), (4.2, 0.025))):
     """Soft bell / music-box tone: a few slightly inharmonic partials."""
     s0 = int(start * sr)
     n = min(int(dur * sr), len(out) - s0)
@@ -63,7 +63,7 @@ def add_pluck(out, sr, start, freq, dur, amp):
     for i in range(max(0, n)):
         t = i / sr
         e = env_ad(t, 0.002, 0.07)
-        v = math.sin(TAU * freq * t) + 0.25 * math.sin(TAU * freq * 4 * t) * math.exp(-t * 40)
+        v = math.sin(TAU * freq * t) + 0.32 * math.sin(TAU * freq * 2 * t) * math.exp(-t * 34)
         out[s0 + i] += amp * e * v
 
 
@@ -317,11 +317,11 @@ def loop_track(seconds, tail, seed, bpm, chords, melody_density, melody_oct, pad
     beat = 60.0 / bpm
     bars = len(chords)
     bar_len = seconds / bars
-    scale = [0, 2, 4, 7, 9]  # major pentatonic
+    scale = [0, 2, 5, 7, 10]  # suspended pentatonic
     for b, (root, quality) in enumerate(chords):
         t0 = b * bar_len
         third = 4 if quality == "maj" else 3
-        tones = [root, root + 7, root + 12 + third, root + 19]
+        tones = [root, root + 7, root + 12 + third, root + 14, root + 19]
         add_pad(x, sr, t0, [mtof(m) for m in tones], bar_len + 1.6, pad_amp, attack=1.4, release=1.6)
         add_bell(x, sr, t0, mtof(root - 12), 2.5, bell_amp * 0.5, decay=1.2, partials=((1, 1.0), (2, 0.2)))
         steps = int(round(bar_len / (beat / 2)))
@@ -332,7 +332,7 @@ def loop_track(seconds, tail, seed, bpm, chords, melody_density, melody_oct, pad
             idx = scale.index(prev) + rnd.choice((-1, 0, 1, 1, 2, -2))
             idx = max(0, min(len(scale) * 2 - 1, idx))
             prev = scale[idx % len(scale)]
-            note = 12 * melody_oct + (12 if idx >= len(scale) else 0) + scale[idx % len(scale)]
+            note = 12 * melody_oct + root % 12 + (12 if idx >= len(scale) else 0) + scale[idx % len(scale)]
             add_bell(x, sr, t0 + s * beat / 2, mtof(note), 1.6, bell_amp * rnd.uniform(0.7, 1.0), decay=0.6)
     x = reverb(x, sr, 0.35, 0.86)
     n = int(seconds * sr)
@@ -350,11 +350,17 @@ def main():
         "open": sfx_open, "error": sfx_heart,
     }
     for name, fn in sfx.items():
-        write(os.path.join(SFX_DIR, name + ".wav"), normalize(fn(), 0.8), SFX_SR)
-    # Glassy, mirrored calm: I - vi - IV - V in F for the menu, C for play.
-    menu = loop_track(32.0, 4.0, 23, 72, [(53, "maj"), (50, "min"), (58, "maj"), (60, "maj")] * 2, 0.42, 6, 0.5, 0.32)
+        dry = fn()
+        voice = [0.0] * len(dry)
+        reflection = int(SFX_SR * 0.007)
+        for i, sample in enumerate(dry):
+            reflected = dry[i - reflection] if i >= reflection else 0.0
+            voice[i] = sample * 0.84 + reflected * 0.16
+        write(os.path.join(SFX_DIR, name + ".wav"), normalize(fade_edges(voice, SFX_SR), 0.72), SFX_SR)
+    # Airy, suspended chords in the menu, with a lower and sparser puzzle loop.
+    menu = loop_track(32.0, 4.0, 61, 75, [(50, "min"), (53, "maj"), (48, "maj"), (55, "min")] * 2, 0.43, 5, 0.5, 0.23)
     write(os.path.join(MUSIC_DIR, "menu.wav"), menu, MUSIC_SR)
-    play = loop_track(40.0, 4.0, 37, 64, [(48, "maj"), (45, "min"), (53, "maj"), (55, "maj"), (48, "maj"), (52, "min"), (53, "maj"), (55, "maj")], 0.28, 6, 0.42, 0.26)
+    play = loop_track(40.0, 4.0, 83, 72, [(45, "min"), (48, "maj"), (43, "maj"), (50, "min"), (45, "min"), (53, "maj"), (48, "maj"), (43, "maj")], 0.28, 5, 0.42, 0.2)
     write(os.path.join(MUSIC_DIR, "play.wav"), play, MUSIC_SR)
 
 

@@ -159,7 +159,7 @@ func _all() -> void:
 	scroll.scroll_to(900)
 	await _wait(0.4)
 	await _shot("shop_more")
-	for o: Overlay in [_product("complete_pack"), _product("style_pack"), ChapterKeyCard.new(), CoinsCard.new(), KeysCard.new(), TipCard.new(), _picker("themes"), _picker("styles"), SettingsCard.new(), AchievementsCard.new(), AboutCard.new(), CreditsCard.new()]:
+	for o: Overlay in [_product("complete_pack"), _product("supporter_pack"), _product("style_pack"), ChapterKeyCard.new(), CoinsCard.new(), KeysCard.new(), TipCard.new(), _picker("themes"), _picker("styles"), SettingsCard.new(), AchievementsCard.new(), AboutCard.new(), CreditsCard.new()]:
 		app.open(o)
 		await _wait(0.8)
 		await _shot(o.name.to_lower() + ("_" + str(o.get("mode")) if o is PickerCard else ("_" + str(o.get("product")) if o is ProductCard else "")))

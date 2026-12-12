@@ -189,6 +189,14 @@ func ops_at(moves: int) -> Array[String]:
 	return out
 
 
+## Stone placement must stay asymmetric in every phase of a turning level.
+func blocker_mirrors() -> Array[String]:
+	if axis == "t":
+		var both: Array[String] = ["V", "H"]
+		return both
+	return ops_at(0)
+
+
 ## "v", "h" or "d": the mirror line drawn after `moves` moves ("k" draws both).
 func axis_at(moves: int) -> String:
 	if axis == "t":

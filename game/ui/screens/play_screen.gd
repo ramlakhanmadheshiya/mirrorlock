@@ -1,14 +1,13 @@
 extends Screen
 ## Playing one level (args {chapter, level}) or a Daily Mirror (args {daily:
-## "YYYY-MM-DD"}). Laid out like Single Shot's game screen: header, a HEARTS /
-## STARS strip, a message line, the board, and a bottom bar with Levels, Hint,
-## Undo and Restart. Progress is saved after every tap.
+## "YYYY-MM-DD"}). Shows the player's status, board and puzzle controls.
+## Progress is saved after every tap.
 
 const MONTHS: Array[String] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const BUMP_TEXT: Dictionary = {
 	"piece": "Blocked! Both twins bounce back",
 	"twins": "Twins crash into each other",
-	"stone": "A stone is in the way",
+	"stone": "A stone blocks the exit",
 	"lock": "Locked: its key pair must escape first",
 }
 
@@ -27,7 +26,7 @@ var _hint_btn: Button
 var _hint_badge: Label
 var _undo_btn: Button
 var _done: bool = false
-## First play of Reflect 1: a hands-on tutorial with a ghost finger.
+## First play of Reflect 1: short prompts explain twins and the stone.
 var _tutorial: bool = false
 
 
@@ -102,10 +101,7 @@ func _build_ui() -> void:
 	var coins: CounterChip = UIKit.coin_chip()
 	coins.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	strip.add_child(coins)
-	var strip_panel: PanelContainer = PanelContainer.new()
-	strip_panel.add_theme_stylebox_override("panel", UIKit.lip_box(Style.PANEL, 28, Style.LIP, 5, Vector2(14, 2)))
-	strip_panel.add_child(strip)
-	body.add_child(strip_panel)
+	body.add_child(UIKit.panel(strip, Style.PANEL, Style.RADIUS, Vector2(16, 6)))
 
 	# The message line: hints, bumps and tips, on their own line above the
 	# board (it keeps its height so nothing jumps).
@@ -115,7 +111,7 @@ func _build_ui() -> void:
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_msg_box = PanelContainer.new()
 	_msg_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_msg_box.add_theme_stylebox_override("panel", UIKit.box(Color(0, 0, 0, 0.32), 30, Color(Style.INK, 0.08), 2, Vector2(26, 6)))
+	_msg_box.add_theme_stylebox_override("panel", UIKit.box(Style.CARD, Style.RADIUS, Style.CARD_EDGE, 2, Vector2(22, 6)))
 	_msg = UIKit.label("", 26, Style.INK, 700)
 	_msg.name = "Message"
 	_msg_box.add_child(_msg)
@@ -129,29 +125,30 @@ func _build_ui() -> void:
 	board.tapped.connect(_on_tapped)
 	body.add_child(board)
 
-	var bar: HBoxContainer = UIKit.hbox(26)
+	var bar: HBoxContainer = UIKit.hbox(12)
 	bar.name = "Bar"
-	bar.custom_minimum_size.y = 128
-	bar.add_child(_action("layout-grid", "LEVELS" if daily_key.is_empty() else "HOME", "LevelsButton", 80, func() -> void: app.back()))
-	var hint: VBoxContainer = _action("art:hint", "HINT", "Hint", 96, use_hint)
+	bar.custom_minimum_size.y = 104
+	bar.add_child(_action("layout-grid", "LEVELS" if daily_key.is_empty() else "HOME", "LevelsButton", func() -> void: app.back()))
+	var hint: VBoxContainer = _action("art:hint", "HINT", "Hint", use_hint)
 	_hint_btn = hint.get_child(0)
 	_hint_badge = UIKit.label("", 17, Style.PAPER_INK, 800)
 	_hint_badge.name = "Badge"
 	_hint_badge.add_theme_stylebox_override("normal", UIKit.box(Style.GOLD, 14, Color.TRANSPARENT, 0, Vector2(8, 1)))
-	_hint_badge.position = Vector2(58, -6)
+	_hint_badge.position = Vector2(52, -4)
 	_hint_btn.add_child(_hint_badge)
 	bar.add_child(hint)
-	var undo: VBoxContainer = _action("undo-2", "UNDO", "Undo", 80, do_undo)
+	var undo: VBoxContainer = _action("undo-2", "UNDO", "Undo", do_undo)
 	_undo_btn = undo.get_child(0)
 	bar.add_child(undo)
-	bar.add_child(_action("rotate-ccw", "RESTART", "Restart", 80, ask_restart))
-	body.add_child(bar)
+	bar.add_child(_action("rotate-ccw", "RESTART", "Restart", ask_restart))
+	body.add_child(UIKit.panel(bar, Style.PANEL, Style.RADIUS, Vector2(14, 12)))
 
 
-## A round icon button with a small caption under it.
-func _action(icon_name: String, caption: String, node_name: String, size_px: float, cb: Callable) -> VBoxContainer:
-	var box: VBoxContainer = UIKit.vbox(6)
-	var b: Button = UIKit.icon_button(icon_name, size_px)
+func _action(icon_name: String, caption: String, node_name: String, cb: Callable) -> VBoxContainer:
+	var box: VBoxContainer = UIKit.vbox(5)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var fill: Color = Style.SURFACE.lerp(accent(), 0.19) if node_name == "Hint" else Style.SURFACE
+	var b: Button = UIKit.icon_button(icon_name, 76, fill)
 	b.name = node_name
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(cb)
@@ -210,10 +207,14 @@ func _on_tapped(i: int) -> void:
 		get_tree().create_timer(0.12).timeout.connect(func() -> void: Audio.play("heart", 1.0, -4.0))
 		Haptics.error()
 		Profile.record_bump()
-		show_message(str(BUMP_TEXT.get(str(r["reason"]), "Blocked!")), 1.8, Style.ERROR)
+		var reason: String = str(r["reason"])
+		var message: String = str(BUMP_TEXT.get(reason, "Blocked!"))
+		if reason == "stone" and group.size() > 1:
+			message = "One stone stops all four" if group.size() == 4 else "A stone stops both twins"
+		show_message(message, 1.8, Style.ERROR)
 		Profile.store_progress(level.id, state)
 		if _tutorial:
-			_tutorial_step(false)
+			_tutorial_step(false, reason)
 		if state.is_failed():
 			_fail()
 	_refresh()
@@ -465,13 +466,16 @@ func _intro_if_needed() -> void:
 		app.open(o)
 
 
-## Points the ghost finger at a safe piece and says what to do.
-func _tutorial_step(after_success: bool) -> void:
-	var i: int = state.hint_piece()
-	board.show_ghost(i)
-	if state.moves == 0 and after_success:
-		show_message("Tap a piece: its twin moves too!", 0.0, Style.GOLD)
+## Explains the rule before the first tap and gives feedback after each move.
+func _tutorial_step(after_success: bool, reason: String = "") -> void:
+	var first_tap: bool = state.moves == 0 and after_success
+	if first_tap:
+		show_message("Twins move together. Check both paths!", 0.0)
+	elif reason == "stone":
+		show_message("Blocked! Free another pair to chip the stone.", 0.0, Style.ERROR)
 	elif not after_success:
-		show_message("Blocked! Both bump back: a heart lost", 0.0, Style.ERROR)
+		show_message("Blocked! Both twins bounce back.", 0.0, Style.ERROR)
+	elif state.moves == 1:
+		show_message("Good! That move cleared the stone.", 0.0)
 	else:
-		show_message("Both escaped together! Clear them all", 0.0, Style.GOLD)
+		show_message("Check both twins before you tap.", 0.0)

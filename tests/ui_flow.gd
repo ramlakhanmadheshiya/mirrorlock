@@ -27,7 +27,15 @@ func _ready() -> void:
 	mock = MockProvider.new()
 	mock.auto_finish = true
 	AdManager.use_provider(mock)
+	# macOS can deliver focus to the scene before the Save autoload has run.
+	var data: Dictionary = Save.data
+	var unopened_app: App = App.new()
+	Save.data = {}
+	unopened_app.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	Save.data = data
+	unopened_app.free()
 	await _boot()
+	t.ok(not Style.DARK and Style.BOARD.get_luminance() > 0.8, "fresh saves open with a light board")
 	await _banner_space()
 	await _menus()
 	await _first_level()
@@ -153,9 +161,8 @@ func _first_level() -> void:
 	var play: Node = _play()
 	t.eq(play.level.id, "reflect-01", "it is Reflect 1")
 	t.ok(play._tutorial, "the first level runs the hands-on tutorial")
-	t.ok(play.board._ghost_piece >= 0, "a ghost finger points at a piece")
-	t.ok(play.state.rules.can_tap(play.board._ghost_piece, play.state.present, 0), "the finger points at a safe piece")
-	t.ok(play._msg.text.contains("twin"), "the tutorial explains twins")
+	t.eq(play.board._ghost_piece, -1, "the player decides which twin to tap")
+	t.ok(play._msg.text.contains("Check both paths"), "the tutorial asks the player to inspect both twins")
 	for n: String in ["LevelsButton", "Hint", "Undo", "Restart", "SettingsButton", "Back", "Hud"]:
 		t.ok(_find(play, n) != null, "the game screen has %s" % n)
 	var b: int = _blocked_piece(play.state)
@@ -164,7 +171,7 @@ func _first_level() -> void:
 	await _wait(0.2)
 	t.eq(play.state.hearts_left(), 2, "a bump costs a heart")
 	t.eq(play.state.stars(), 2, "a bump costs a star")
-	t.ok(play._msg.text.contains("Blocked"), "the tutorial explains the bump")
+	t.ok(play._msg.text.contains("chip the stone"), "the tutorial explains how to clear the blocker")
 	t.eq(Profile.coins(), coins0, "a bump costs no coins")
 	t.ok(play._hud.hearts == 2, "the HUD shows two hearts")
 	await _solve(play)
@@ -372,7 +379,7 @@ func _shop() -> void:
 	app.repaint_and_reopen("themes")
 	await _wait(1.0)
 	t.ok(not Style.DARK and Style.INK.get_luminance() < 0.4, "a light theme switches to dark text")
-	t.ok(Style.BOARD.get_luminance() < 0.3, "but the board stays dark glass")
+	t.ok(Style.BOARD.get_luminance() > 0.8, "a light theme also brightens the board")
 	app.close_overlays()
 	Profile.set_setting("theme", "chapters")
 	Profile.set_setting("style", "neon")
@@ -381,6 +388,11 @@ func _shop() -> void:
 	await _wait(0.8)
 	_press(app.screen, "Product_supporter_pack")
 	await _wait(0.4)
+	var benefits: VBoxContainer = _find(app.top_overlay(), "Benefits") as VBoxContainer
+	t.ok(benefits != null, "the Supporter card lists its benefits")
+	if benefits != null:
+		t.eq((benefits.get_child(0).get_child(1) as Label).text, "No banner ads", "banner ads have a separate benefit")
+		t.eq((benefits.get_child(1).get_child(1) as Label).text, "No video ads between levels", "between-level video ads have a separate benefit")
 	_press(app.top_overlay(), "Buy")
 	await _wait(0.3)
 	t.ok(Profile.is_supporter(), "the Supporter pack can be bought")
@@ -515,21 +527,24 @@ func _chapter_intro() -> void:
 
 
 func _extras() -> void:
-	# Appearance: Auto / Dark / Light.
+	# Appearance: Light / Dark.
 	app.go("home")
 	await _wait(0.7)
 	_press(app.screen, "SettingsButton")
 	await _wait(0.5)
 	var slider: SegmentedSlider = _find(app.top_overlay(), "Appearance") as SegmentedSlider
-	t.ok(slider != null, "Settings has the Auto / Dark / Light slider")
-	slider.select(2)
+	t.ok(slider != null, "Settings has an Appearance control")
+	t.eq(slider.options, PackedStringArray(["Light", "Dark"]), "Appearance offers only Light and Dark")
+	t.eq(slider.index, 0, "Light is selected by default")
+	slider.select(1)
+	await _wait(1.0)
+	t.eq(str(Profile.setting("appearance")), "dark", "Dark is saved")
+	t.ok(Style.DARK, "Dark brings the night look back")
+	t.ok(app.top_overlay() is SettingsCard, "Settings is shown again after repainting")
+	(_find(app.top_overlay(), "Appearance") as SegmentedSlider).select(0)
 	await _wait(1.0)
 	t.eq(str(Profile.setting("appearance")), "light", "Light is saved")
 	t.ok(not Style.DARK, "Light makes the Original colours light")
-	t.ok(app.top_overlay() is SettingsCard, "Settings is shown again after repainting")
-	(_find(app.top_overlay(), "Appearance") as SegmentedSlider).select(1)
-	await _wait(1.0)
-	t.ok(Style.DARK, "Dark brings the night look back")
 	app.close_overlays()
 	# Tip jar: − / + and a slider through every tip product, local prices.
 	app.go("shop")

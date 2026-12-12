@@ -6,9 +6,9 @@ extends PanelContainer
 ## mode, How to play and the chapter cards.
 
 ## The home screen's demo: four pairs that must leave in the right order.
-const HOME: Dictionary = {"w": 4, "h": 5, "axis": "v", "pieces": [
+const HOME: Dictionary = {"w": 4, "h": 5, "axis": "v", "stones": [[1, 0, 1]], "pieces": [
 	[1, 2, "L", 2], [2, 2, "R", 2], [0, 4, "U", 2], [3, 4, "U", 2],
-	[1, 0, "U", 1], [2, 0, "U", 1], [1, 4, "D", 1], [2, 4, "D", 1]]}
+	[1, 1, "U", 1], [2, 1, "U", 1], [1, 4, "D", 1], [2, 4, "D", 1]]}
 
 var board: BoardView
 var level_data: Dictionary = HOME
@@ -31,8 +31,8 @@ func _init(data: Dictionary = HOME, taps: Array = [], acc: Color = Style.AMBER) 
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	custom_minimum_size = Vector2(300, 260)
-	var sb: StyleBoxFlat = UIKit.box(Color(Style.INK, 0.04), 44, Color(Style.INK, 0.07), 2, Vector2(8, 8))
-	sb.shadow_color = Color(0, 0, 0, 0.25)
+	var sb: StyleBoxFlat = UIKit.box(Color(Style.INK, 0.035), 26, Style.CARD_EDGE, 2, Vector2(12, 12))
+	sb.shadow_color = Color(Style.LIP, 0.25 if Style.DARK else 0.39)
 	sb.shadow_size = 24
 	sb.shadow_offset = Vector2(0, 10)
 	add_theme_stylebox_override("panel", sb)

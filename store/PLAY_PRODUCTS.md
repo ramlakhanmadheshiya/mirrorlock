@@ -9,9 +9,9 @@ creates all of them (see `store/PLAY_CONSOLE.md`).
 | Product id | Type | What it gives | Price |
 |---|---|---|---|
 | `complete_pack` | One-time (non-consumable) | Everything: no banner ads, 6 free hints a day, all themes and mirror styles, plus 1,000 coins and 5 level keys (granted once) | ₹449 / $5.99 |
-| `supporter_pack` | One-time | No banner ads, 6 free hints a day instead of 3 | ₹249 / $2.99 |
-| `theme_pack` | One-time | 11 colour themes (1-hour trial from a video) | ₹149 / $1.99 |
-| `style_pack` | One-time | 6 mirror styles for the twin pieces (1-hour trial from a video) | ₹149 / $1.99 |
+| `supporter_pack` | One-time | No banner ads. No video ads between levels. Six free hints a day instead of 3. | ₹249 / $2.99 |
+| `theme_pack` | One-time | 11 colour themes (1-hour trial from a video) | ₹49 / $1.99 |
+| `style_pack` | One-time | 6 mirror styles for the twin pieces (1-hour trial from a video) | ₹49 / $1.99 |
 | `coins_100` | Consumable | 100 coins | ₹29 / $0.49 |
 | `coins_250` | Consumable | 250 coins | ₹69 / $0.89 |
 | `coins_300` | Consumable | 300 coins | ₹79 / $0.99 |

@@ -13,12 +13,12 @@ signal price_updated(product: String, price: String)
 ## Google Play answers.
 const PRODUCTS: Dictionary = {
 	"complete_pack": {"name": "Complete pack", "tier": 3, "blurb": "Everything below, plus 1,000 coins",
-		"perks": ["No banner ads", "6 free hints every day", "11 colour themes", "6 mirror styles", "1,000 coins and 5 level keys", "Yours to keep after one purchase"]},
-	"supporter_pack": {"name": "Supporter pack", "tier": 2, "blurb": "No ads, and 6 free hints a day",
-		"perks": ["No banner ads", "6 free hints every day instead of 3", "Helps new chapters get made"]},
-	"theme_pack": {"name": "Theme pack", "tier": 1, "blurb": "Paper, Daylight, Ocean, Sakura and 7 more", "trial": true,
+		"perks": ["No banner ads", "No video ads between levels", "6 free hints every day", "11 colour themes", "6 mirror styles", "1,000 coins and 5 level keys", "Yours to keep after one purchase"]},
+	"supporter_pack": {"name": "Supporter pack", "tier": 2, "blurb": "Banner-free play and 6 daily hints",
+		"perks": ["No banner ads", "No video ads between levels", "6 free hints every day instead of 3", "Yours to keep after one purchase"]},
+	"theme_pack": {"name": "Theme pack", "tier": 1, "rupees": 49, "blurb": "Paper, Daylight, Ocean, Sakura and 7 more", "trial": true,
 		"perks": ["11 colour themes for the whole app", "Pick one any time in Settings", "Yours to keep after one purchase"]},
-	"style_pack": {"name": "Mirror styles", "tier": 1, "blurb": "Prism, Candy, Ember and 3 more", "trial": true,
+	"style_pack": {"name": "Mirror styles", "tier": 1, "rupees": 49, "blurb": "Prism, Candy, Ember and 3 more", "trial": true,
 		"perks": ["6 new looks for the twin pieces", "Pick one any time in Settings", "Yours to keep after one purchase"]},
 }
 ## Coin bags: consumable, smallest first; bigger bags give more coins per rupee.
@@ -101,7 +101,7 @@ var _restoring: bool = false
 
 func _ready() -> void:
 	for id: String in PRODUCTS:
-		prices[id] = regional_price(tier_of(id))
+		prices[id] = pack_price(id)
 	for id: String in COIN_PACKS:
 		prices[id] = coins_price(id)
 	for n: int in range(1, CHAPTER_KEY_MAX + 1):
@@ -207,10 +207,6 @@ static func key_count(product: String) -> int:
 	return int(product.trim_prefix("keys_"))
 
 
-static func tier_of(product: String) -> int:
-	return int(PRODUCTS.get(product, {}).get("tier", 0))
-
-
 static func _money(unit: Array, amount: float) -> String:
 	var dec: int = int(unit[2])
 	var num: String = str(int(round(amount))) if dec == 0 else ("%.2f" % amount)
@@ -248,26 +244,18 @@ static func _region() -> String:
 	return "US"
 
 
-## Best-guess local price for a tier from the device locale, e.g. "en_IN" -> "₹249".
-static func regional_price(tier: int = 2) -> String:
-	return str(REGIONAL_TIERS[_region()][tier])
+## Google Play's localized price takes precedence once it is available.
+static func pack_price(product: String, region: String = "") -> String:
+	if region.is_empty():
+		region = _region()
+	var info: Dictionary = PRODUCTS.get(product, {})
+	if region == "IN" and info.has("rupees"):
+		return "₹%d" % int(info["rupees"])
+	return str(REGIONAL_TIERS.get(region, REGIONAL_TIERS["US"])[int(info.get("tier", 0))])
 
 
 func price(product: String) -> String:
-	return str(prices.get(product, regional_price(tier_of(product))))
-
-
-## How much the Complete pack saves over buying its parts, as a percentage of
-## US fallback prices.
-static func complete_saving() -> int:
-	var us: Array = REGIONAL_TIERS["US"]
-	var parts: float = 0.0
-	for id: String in ["supporter_pack", "theme_pack", "style_pack"]:
-		parts += float(str(us[tier_of(id)]).trim_prefix("$"))
-	parts += float(COIN_PACKS["coins_1000"][3])
-	parts += float(KEY_UNIT["US"][1]) * COMPLETE_KEYS * (1.0 - KEY_DISCOUNT)
-	var whole: float = float(str(us[tier_of("complete_pack")]).trim_prefix("$"))
-	return int(round((1.0 - whole / parts) * 100.0))
+	return str(prices.get(product, pack_price(product)))
 
 
 func available() -> bool:

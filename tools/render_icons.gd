@@ -33,7 +33,7 @@ func _init() -> void:
 	print("wrote res://store/icon_512.png")
 	# Boot splash: the icon's twins on the splash colour, centred on a tall canvas.
 	var splash: Image = Image.create(720, 1280, false, Image.FORMAT_RGBA8)
-	splash.fill(Color("0B0C24"))
+	splash.fill(Color("FFF8E9"))
 	var mark: Image = Image.new()
 	mark.load_svg_from_string(FileAccess.get_file_as_string("res://assets/android/icon_foreground.svg"), 340.0 / 1024.0)
 	splash.blend_rect(mark, Rect2i(Vector2i.ZERO, mark.get_size()), Vector2i((720 - mark.get_width()) / 2, (1280 - mark.get_height()) / 2 - 70))

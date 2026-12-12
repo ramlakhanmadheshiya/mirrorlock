@@ -125,7 +125,7 @@ func _hero(ch: Dictionary) -> PanelContainer:
 	tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_child(tag)
 	var total: int = Catalog.levels_per_chapter
-	var stars: Label = UIKit.label("★ %d / %d" % [Profile.chapter_stars(chapter_idx), total * 3], Style.SIZE_SMALL, Style.GOLD, 700, HORIZONTAL_ALIGNMENT_LEFT)
+	var stars: Label = UIKit.label("★ %d / %d" % [Profile.chapter_stars(chapter_idx), total * 3], Style.SIZE_SMALL, Style.reward_ink(), 700, HORIZONTAL_ALIGNMENT_LEFT)
 	stars.name = "Stars"
 	text.add_child(stars)
 	var art: MirrorBadge = MirrorBadge.new(110)
@@ -141,6 +141,6 @@ func _hero(ch: Dictionary) -> PanelContainer:
 	var legend: Label = UIKit.label("%d of %d open · %d cleared · %d locked" % [open, total, cleared, total - open], Style.SIZE_CAPTION + 1, Style.MUTED, 500, HORIZONTAL_ALIGNMENT_LEFT)
 	legend.name = "Legend"
 	v.add_child(legend)
-	var p: PanelContainer = UIKit.panel(v, Color(0, 0, 0, 0.25), 34, Vector2(26, 20))
+	var p: PanelContainer = UIKit.panel(v, Style.CARD, Style.RADIUS, Vector2(26, 20))
 	p.name = "Hero"
 	return p

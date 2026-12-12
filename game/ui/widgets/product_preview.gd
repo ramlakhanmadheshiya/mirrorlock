@@ -23,7 +23,7 @@ func _draw() -> void:
 	var s: float = minf(size.x, size.y)
 	var o: Vector2 = (size - Vector2(s, s)) / 2.0
 	var box: Rect2 = Rect2(o, Vector2(s, s))
-	draw_style_box(UIKit.box(Color(0, 0, 0, 0.28), int(s * 0.26)), box)
+	draw_style_box(UIKit.box(Style.PANEL, int(s * 0.19), Style.CARD_EDGE, 2), box)
 	var c: Vector2 = box.get_center()
 	if product.begins_with("coins") or product == "free_coins":
 		var amount: int = int(product.trim_prefix("coins_")) if product.begins_with("coins_") else 100

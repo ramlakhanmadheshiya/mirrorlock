@@ -1,8 +1,8 @@
 product_id,title,description,price_inr,kind
 complete_pack,Complete pack,"No ads, 6 free hints a day, all themes and mirror styles, 1,000 coins and 5 level keys.",449,pack
-supporter_pack,Supporter pack,"No banner ads, and 6 free hints every day.",249,pack
-theme_pack,Theme pack,"Eleven colour themes for the whole app, light and dark.",149,pack
-style_pack,Mirror styles,Six new looks for the twin pieces.,149,pack
+supporter_pack,Supporter pack,No banner ads. No video ads between levels. Six free hints every day.,249,pack
+theme_pack,Theme pack,"Eleven colour themes for the whole app, light and dark.",49,pack
+style_pack,Mirror styles,Six new looks for the twin pieces.,49,pack
 coins_100,100 coins,A pinch of 100 coins for hints and hearts.,29,consumable
 coins_250,250 coins,A little pile of 250 coins for hints and hearts.,69,consumable
 coins_300,300 coins,A handful of 300 coins for hints and hearts.,79,consumable

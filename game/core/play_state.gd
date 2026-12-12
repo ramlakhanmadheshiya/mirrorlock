@@ -121,14 +121,18 @@ func restore(d: Dictionary) -> void:
 	if p & ~rules.full_mask:
 		return
 	var hist: Array[int] = []
-	var seen: int = 0
+	# A level update can leave a saved mask with valid indices but illegal moves.
+	var remaining: int = rules.full_mask
 	for v: Variant in d.get("history", []):
 		var g: int = int(v)
-		if g & ~rules.full_mask or g & seen or g & p:
+		if g <= 0 or (g & remaining) != g:
 			return
-		seen |= g
+		var i: int = MirrorRules.bits(g)[0]
+		if rules.group(i, remaining, hist.size()) != g or not rules.group_free(g, remaining, hist.size()):
+			return
+		remaining &= ~g
 		hist.append(g)
-	if (seen | p) != rules.full_mask or hist.size() != int(d.get("moves", -1)):
+	if remaining != p or hist.size() != int(d.get("moves", -1)):
 		return
 	present = p
 	moves = hist.size()

@@ -1,7 +1,7 @@
 class_name ProductCard
 extends Overlay
 ## One pack on a floating card: a live preview, what you get, the price, and for
-## the Theme and Lantern-style packs a one-hour trial from a short video.
+## the Theme and Mirror styles packs a one-hour trial from a short video.
 
 var product: String = "supporter_pack"
 ## Show a "See the shop" link (when opened from outside the shop).
@@ -33,19 +33,18 @@ func build() -> void:
 	var hero: ProductPreview = ProductPreview.new(product, 170)
 	hero.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	body.add_child(hero)
-	if product == "complete_pack":
-		body.add_child(UIKit.caption("Best value · save %d%%" % Store.complete_saving(), Style.AMBER))
 	body.add_child(UIKit.label(str(info["name"]), Style.SIZE_H1, Style.INK, 600))
-	if product == "supporter_pack":
-		body.add_child(UIKit.para("Mirrorlock is made by one person. One purchase helps make the next chapter.", Style.SIZE_SMALL))
 	var perks: VBoxContainer = UIKit.vbox(12)
-	perks.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	body.add_child(perks)
+	perks.name = "Benefits"
+	body.add_child(UIKit.panel(perks, Style.PANEL, Style.RADIUS, Vector2(24, 18)))
 	for perk: String in info["perks"]:
 		var row: HBoxContainer = UIKit.hbox(14, BoxContainer.ALIGNMENT_BEGIN)
 		var dot: PanelContainer = UIKit.panel(UIKit.icon_rect("check", 22, Style.SUCCESS), Color(Style.SUCCESS, 0.16), 20, Vector2(9, 9))
 		row.add_child(dot)
-		row.add_child(UIKit.label(perk, 25, Style.INK, 500, HORIZONTAL_ALIGNMENT_LEFT))
+		var benefit: Label = UIKit.para(perk, 24, Style.INK, HORIZONTAL_ALIGNMENT_LEFT)
+		benefit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		benefit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(benefit)
 		perks.add_child(row)
 	_status = UIKit.para("", Style.SIZE_SMALL, Style.MUTED)
 	_status.name = "Status"
@@ -125,7 +124,7 @@ func _refresh() -> void:
 		_buy.text = "Choose one" if _pick_mode() != "" else "It's yours ♥"
 		_buy.disabled = _pick_mode() == ""
 	else:
-		_buy.text = "%s %s" % ["Support for" if product == "supporter_pack" else "Get it for", Store.price(product)]
+		_buy.text = "Buy · %s" % Store.price(product)
 		_buy.disabled = false
 
 

@@ -45,7 +45,7 @@ static func defaults() -> Dictionary:
 		"daily": {"done": {}, "streak": 0, "best_streak": 0, "last_date": ""},
 		"achievements": {},
 		"stats": {"levels": 0, "stars": 0, "perfect": 0, "pieces": 0, "twins": 0, "bumps": 0, "dailies": 0, "best_streak": 0, "hints": 0},
-		"settings": {"music_volume": 0.6, "sound_volume": 0.8, "haptics": true, "shake": true, "theme": "chapters", "style": "neon", "appearance": "auto"},
+		"settings": {"music_volume": 0.6, "sound_volume": 0.8, "haptics": true, "shake": true, "theme": "chapters", "style": "neon", "appearance": "light"},
 		"seen": {},
 		"last_level": "",
 		# levels cleared since the last video between levels
@@ -61,6 +61,8 @@ func load_data() -> void:
 		recovered_from = "backup" if loaded != null else "fresh"
 	var d: Dictionary = loaded if loaded is Dictionary else {}
 	data = _merge(defaults(), d)
+	if data["settings"]["appearance"] not in ["light", "dark"]:
+		data["settings"]["appearance"] = "light"
 	data["version"] = VERSION
 
 

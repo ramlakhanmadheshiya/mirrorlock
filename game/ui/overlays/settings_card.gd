@@ -16,17 +16,16 @@ func build() -> void:
 	body.add_child(UIKit.toggle_row("Vibration", "sparkles", bool(Profile.setting("haptics", true)), func(on: bool) -> void: Profile.set_setting("haptics", on)))
 	body.add_child(UIKit.toggle_row("Screen shake", "refresh-cw", bool(Profile.setting("shake", true)), func(on: bool) -> void: Profile.set_setting("shake", on)))
 	body.add_child(UIKit.gap(4))
-	# Appearance: Auto (follow the phone), Dark or Light, for the Original colours.
+	# Light and Dark are the two versions of the Original colours.
 	var ap_row: HBoxContainer = UIKit.hbox(18, BoxContainer.ALIGNMENT_BEGIN)
 	ap_row.add_child(UIKit.icon_rect("palette", 40, Style.MUTED))
 	var ap_label: Label = UIKit.label("Appearance", Style.SIZE_BODY, Style.INK, 500, HORIZONTAL_ALIGNMENT_LEFT)
 	ap_label.custom_minimum_size.x = 170
 	ap_row.add_child(ap_label)
-	var modes: Array = ["auto", "dark", "light"]
-	var slider: SegmentedSlider = SegmentedSlider.new(PackedStringArray(["Auto", "Dark", "Light"]), modes.find(Look.appearance()))
+	var slider: SegmentedSlider = SegmentedSlider.new(PackedStringArray(["Light", "Dark"]), 0 if Look.original_is_light() else 1)
 	slider.name = "Appearance"
 	slider.changed.connect(func(i: int) -> void:
-		Profile.set_setting("appearance", modes[i])
+		Profile.set_setting("appearance", "light" if i == 0 else "dark")
 		app.repaint_and_reopen()
 	)
 	ap_row.add_child(slider)

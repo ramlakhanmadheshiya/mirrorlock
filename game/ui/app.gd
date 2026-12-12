@@ -277,11 +277,6 @@ func _unhandled_input(e: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		handle_back()
-	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and Look.appearance() == "auto" and screen != null and not _busy:
-		# The phone may have switched between light and dark while we were away.
-		var key: String = "%s/%s/%s" % [Look.theme_id(), Look.style_id(), Look.original_is_light()]
-		if key != _theme_key:
-			reload_screen()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		quit_game()
 

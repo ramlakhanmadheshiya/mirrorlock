@@ -1,7 +1,7 @@
 class_name SegmentedSlider
 extends Control
 ## A thin pill with a few options and a knob that slides to the chosen one
-## (Settings › Appearance: Auto / Dark / Light). Tap an option or drag the knob.
+## (Settings › Appearance: Light / Dark). Tap an option or drag the knob.
 
 signal changed(index: int)
 
@@ -84,8 +84,9 @@ func _draw() -> void:
 		draw_style_box(UIKit.box(Color.TRANSPARENT, int(r + 3), Color(Style.INK, 0.7), 3), Rect2(Vector2.ZERO, size).grow(4))
 	var f: Font = UIKit.font(700)
 	var fs: int = 22
+	var active_ink: Color = Style.PAPER_INK if accent.get_luminance() > 0.42 else Color.WHITE
 	for i: int in options.size():
 		var center: Vector2 = Vector2(_slot_x(i) + _slot_w() / 2.0, size.y / 2.0)
 		var w: float = f.get_string_size(options[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var on: bool = absf(_knob_x - _slot_x(i)) < _slot_w() / 2.0
-		draw_string(f, Vector2(center.x - w / 2.0, center.y + (f.get_ascent(fs) - f.get_descent(fs)) / 2.0), options[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Style.PAPER_INK if on else Color(Style.INK, 0.75))
+		draw_string(f, Vector2(center.x - w / 2.0, center.y + (f.get_ascent(fs) - f.get_descent(fs)) / 2.0), options[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, active_ink if on else Color(Style.INK, 0.75))

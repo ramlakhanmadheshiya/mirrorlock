@@ -1,7 +1,5 @@
 extends Screen
-## Title screen: Shop, keys, coins and Settings along the top; the name and its
-## reflection; a live demo board; and one centred column with Play (and where
-## it continues), Chapters and Awards, and today's Daily Mirror.
+## Home screen with a live puzzle preview, campaign shortcuts and the daily.
 
 var _daily_status: Label
 var _daily_btn: Button
@@ -31,11 +29,11 @@ func build() -> void:
 	top.add_child(settings)
 	body.add_child(top)
 
-	var title_box: VBoxContainer = UIKit.vbox(0)
-	var title: TitleMark = TitleMark.new("Mirrorlock", 84)
+	var title_box: VBoxContainer = UIKit.vbox(6)
+	var title: TitleMark = TitleMark.new("Mirrorlock", 76)
 	title.name = "Title"
 	title_box.add_child(title)
-	title_box.add_child(UIKit.caption("Tap one twin · both escape", Style.AMBER))
+	title_box.add_child(UIKit.label("Slide the twins. Clear the board.", Style.SIZE_SMALL, Style.MUTED, 500))
 	body.add_child(title_box)
 
 	var demo: DemoBoard = DemoBoard.new()
@@ -48,7 +46,7 @@ func build() -> void:
 	var next: Array[int] = Profile.next_level()
 	var ch: Dictionary = Catalog.chapter(next[0])
 	var all_done: bool = Profile.stat("levels") >= Catalog.total_levels()
-	var play: Button = UIKit.button("Play", "primary", Style.AMBER, 112, 40, "play")
+	var play: Button = UIKit.button("Play", "primary", Style.AMBER, 96, 34, "play")
 	play.name = "Play"
 	play.pressed.connect(func() -> void:
 		if all_done:
@@ -57,11 +55,6 @@ func build() -> void:
 			app.go("play", {"chapter": next[0], "level": next[1]})
 	)
 	column.add_child(play)
-	var pulse: Tween = create_tween().set_loops()
-	pulse.tween_property(play, "scale", Vector2(1.03, 1.03), 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pulse.tween_property(play, "scale", Vector2.ONE, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	play.resized.connect(func() -> void: play.pivot_offset = play.size / 2)
-	play.button_down.connect(func() -> void: pulse.kill())
 	# Where Play continues: just the chapter and the level.
 	var where: Label = UIKit.label("Every twin is free" if all_done else "%s · Level %d" % [ch.get("name", ""), next[1]], Style.SIZE_SMALL + 1, Style.MUTED, 600)
 	where.name = "NextLevel"
@@ -100,13 +93,13 @@ func _daily_card() -> PanelContainer:
 	_daily_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	mid.add_child(_daily_status)
 	row.add_child(mid)
-	_daily_btn = UIKit.button("Play", "primary", Color("FF5FD2"), 72, 26)
+	_daily_btn = UIKit.button("Play", "soft", Style.AMBER, 66, 23, "arrow-right")
 	_daily_btn.name = "Daily"
 	_daily_btn.custom_minimum_size.x = 140
 	_daily_btn.pressed.connect(func() -> void: app.go("play", {"daily": Catalog.today_key()}))
 	row.add_child(_daily_btn)
 	var p: PanelContainer = PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UIKit.lip_box(Style.PANEL, 30, Style.LIP, 6, Vector2(20, 14)))
+	p.add_theme_stylebox_override("panel", UIKit.box(Style.PANEL, Style.RADIUS, Style.CARD_EDGE, 2, Vector2(20, 14)))
 	p.add_child(row)
 	return p
 

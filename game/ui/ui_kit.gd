@@ -81,7 +81,7 @@ static func para(text: String, size: int = Style.SIZE_SMALL, color: Color = Styl
 static func caption(text: String, color: Color = Style.MUTED, size: int = Style.SIZE_CAPTION, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
 	var l: Label = label(text.to_upper(), size, color, 600, align)
 	var fv: FontVariation = (font(600) as FontVariation).duplicate()
-	fv.spacing_glyph = 3
+	fv.spacing_glyph = 2
 	l.add_theme_font_override("font", fv)
 	return l
 
@@ -102,10 +102,10 @@ static func box(fill: Color, radius: int = Style.RADIUS, border: Color = Color.T
 	return s
 
 
-static func card_style(radius: int = 40, pad: int = 36) -> StyleBoxFlat:
+static func card_style(radius: int = 28, pad: int = 32) -> StyleBoxFlat:
 	var s: StyleBoxFlat = box(Style.CARD, radius, Style.CARD_EDGE, 2, Vector2(pad, pad))
 	s.shadow_color = Color(0, 0, 0, 0.35)
-	s.shadow_size = 28
+	s.shadow_size = 20
 	s.shadow_offset = Vector2(0, 10)
 	return s
 
@@ -187,6 +187,7 @@ static func button(text: String, style: String = "primary", accent: Color = Styl
 			lip_c = Style.ERROR.darkened(0.35)
 		"soft":
 			fill = Style.SURFACE
+			outline = Style.CARD_EDGE
 			text_c = Style.INK
 			lip_c = Style.LIP
 		_:
@@ -194,8 +195,8 @@ static func button(text: String, style: String = "primary", accent: Color = Styl
 			text_c = Style.INK
 			lip_c = Color(Style.INK, 0.18)
 			outline = Color(Style.INK, 0.18)
-	var r: int = int(height * 0.36)
-	var lip: int = maxi(4, int(height * 0.07))
+	var r: int = mini(Style.RADIUS, int(height * 0.24))
+	var lip: int = maxi(2, int(height * 0.035))
 	var pad: Vector2 = Vector2(28, 8)
 	b.add_theme_stylebox_override("normal", lip_box(fill, r, lip_c, lip, pad, false, outline))
 	b.add_theme_stylebox_override("hover", lip_box(fill.lightened(0.07), r, lip_c, lip, pad, false, outline))
@@ -232,8 +233,8 @@ static func icon_button(icon_name: String, size: float = 84.0, fill: Color = Sty
 	b.expand_icon = true
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.focus_mode = Control.FOCUS_ALL
-	var r: int = int(size * 0.36)
-	var lip: int = maxi(4, int(size * 0.07))
+	var r: int = int(size * 0.24)
+	var lip: int = maxi(2, int(size * 0.035))
 	var pad: Vector2 = Vector2(size * (0.2 if is_art else 0.27), size * (0.2 if is_art else 0.25))
 	var lip_c: Color = Style.LIP
 	b.add_theme_stylebox_override("normal", lip_box(fill, r, lip_c, lip, pad))
@@ -255,7 +256,7 @@ static func icon_button(icon_name: String, size: float = 84.0, fill: Color = Sty
 static func juice(b: BaseButton) -> void:
 	b.button_down.connect(func() -> void:
 		b.pivot_offset = b.size / 2
-		b.create_tween().tween_property(b, "scale", Vector2(0.95, 0.95), 0.06)
+		b.create_tween().tween_property(b, "scale", Vector2(0.975, 0.975), 0.06)
 		Haptics.tick()
 	)
 	b.button_up.connect(func() -> void:

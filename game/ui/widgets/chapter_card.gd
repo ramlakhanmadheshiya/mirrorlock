@@ -40,12 +40,12 @@ func _draw() -> void:
 	var r: Rect2 = Rect2(Vector2.ZERO, size)
 	var accent: Color = Look.accent(chapter)
 	var sky: Array[Color] = Look.sky(chapter)
-	var bg: Color = sky[0].lerp(sky[1], 0.3)
+	var bg: Color = Style.CARD.lerp(sky[0], 0.36)
 	if not unlocked:
-		bg = bg.lerp(Style.LIP, 0.6)
-	draw_style_box(UIKit.box(bg, 34, Color(accent, 0.55 if unlocked else 0.15), 2), r)
+		bg = bg.lerp(Style.PANEL, 0.6)
+	draw_style_box(UIKit.box(bg, Style.RADIUS, Color(accent, 0.38) if unlocked else Style.CARD_EDGE, 2), r)
 	if has_focus():
-		draw_style_box(UIKit.box(Color.TRANSPARENT, 36, Color(Style.INK, 0.8), 3), r.grow(4))
+		draw_style_box(UIKit.box(Color.TRANSPARENT, Style.RADIUS + 2, Color(Style.INK, 0.8), 3), r.grow(4))
 	var pad: float = 28.0
 	var ink: Color = Style.INK if unlocked else Color(Style.INK, 0.45)
 	var cap: FontVariation = (UIKit.font(700) as FontVariation).duplicate()
@@ -63,7 +63,7 @@ func _draw() -> void:
 		var f: Font = UIKit.font(700)
 		draw_string(f, Vector2(pad + bw + 16, by + 8), "%d/%d" % [clears, Catalog.levels_per_chapter], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Style.INK)
 		draw_texture_rect(UIKit.art("star"), Rect2(pad + bw + 84, by - 13, 26, 26), false)
-		draw_string(f, Vector2(pad + bw + 112, by + 8), str(stars), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Style.GOLD)
+		draw_string(f, Vector2(pad + bw + 112, by + 8), str(stars), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Style.reward_ink())
 	else:
 		draw_texture_rect(UIKit.art("lock"), Rect2(pad, by - 17, 32, 32), false, Color(Style.INK, 0.75))
 		draw_string(UIKit.font(600), Vector2(pad + 42, by + 7), "%d levels" % Catalog.levels_per_chapter, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(Style.INK, 0.45))

@@ -240,6 +240,14 @@ func _save_restore() -> void:
 	var bad: PlayState = PlayState.new(l)
 	bad.restore({"present": 0, "moves": 3, "history": [1]})
 	t.eq(bad.present, bad.rules.full_mask, "a save that doesn't fit is ignored")
+	var edited: MirrorLevel = _lvl(l.to_dict())
+	edited.pieces[0]["n"] = 1
+	edited.pieces[1]["n"] = 1
+	edited.stones = [Vector3i(0, 2, 1)]
+	var changed: PlayState = PlayState.new(edited)
+	changed.restore(d)
+	t.eq(changed.moves, 0, "restore ignores a move that a new blocker makes illegal")
+	t.eq(changed.present, changed.rules.full_mask, "the updated board starts with every piece")
 	var lv: MirrorLevel = MirrorLevel.from_dict(JSON.parse_string(JSON.stringify(l.to_dict())))
 	t.eq(str(lv.to_dict()), str(l.to_dict()), "levels survive a JSON round trip")
 

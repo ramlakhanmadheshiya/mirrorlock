@@ -15,9 +15,9 @@ Made with Godot 4.7.2 (GDScript, Compatibility renderer, so it also runs on the 
 
   | # | Chapter | New idea | Boards |
   |---|---|---|---|
-  | 1 | Reflect | a standing mirror: left and right swap (hands-on tutorial with an animated hand) | 4×5 → 8×10 |
+  | 1 | Reflect | a standing mirror: left and right swap, and a stone on one side can stop both twins | 4×5 → 8×10 |
   | 2 | Horizon | the mirror lies down: up and down swap | 5×4 → 8×10 |
-  | 3 | Stones | one-sided stones that crumble after N moves | 4×4 → 8×10 |
+  | 3 | Stones | more stones with different countdowns | 4×4 → 8×10 |
   | 4 | Solo | white lonely pieces with no twin | 4×4 → 8×10 |
   | 5 | Slant | a diagonal mirror: right becomes down, left becomes up | 4×4 → 8×8 |
   | 6 | Vault | locks that open when their key pair escapes | 4×5 → 8×10 |
@@ -36,7 +36,7 @@ Made with Godot 4.7.2 (GDScript, Compatibility renderer, so it also runs on the 
   | Product | What it gives |
   |---|---|
   | Complete pack | Everything below, plus 1,000 coins and 5 level keys |
-  | Supporter pack | No banner ads, 6 free hints a day instead of 3 |
+  | Supporter pack | No banner ads. No video ads between levels. Six free hints a day instead of three. |
   | Theme pack | 11 colour themes (9 dark, 2 light) that recolour the whole app (1-hour trial from a video) |
   | Mirror styles | 6 styles for the twin pieces: Prism, Candy, Ember, Glass, Jewel, Mono (1-hour trial from a video) |
   | Chapter keys | 1–5; each opens a whole locked chapter; plus one free from a video a day |
@@ -48,7 +48,7 @@ Made with Godot 4.7.2 (GDScript, Compatibility renderer, so it also runs on the 
 - **Ads (Android):** a banner at the bottom of every screen, with its space reserved before the ad loads so the layout never jumps; it loads a fresh ad when the player changes screens (at most every 30 s, per AdMob policy). Rewarded videos only when the player asks (a hint or a heart when out of coins, free coins, a level or chapter key, a pack trial). **No full-screen ads between levels.** Supporters see no banners.
 - **Sharing:** after a clear, Share makes a 1080×1350 picture of the level's board (every twin glowing), the stars, the verdict, a link and a QR code, and opens the phone's share sheet; Save puts it in the gallery (Pictures › Mirrorlock); Copy link copies the message. Android uses a small plugin (`plugins_src/mirrorlock_share`, built by CI).
 - **Feel:** synced zips off the board with trails and sparks, a two-bell chime when twins leave together, bump + elastic spring-back + shake + red flash on a block, stones that crumble, locks that pop, a turning mirror that swings, haptics on every tap, and generated audio (no samples).
-- **Appearance:** a thin Auto / Dark / Light slider in Settings; Auto follows the phone's dark mode. The board itself is always dark glass so the neon reads on every theme.
+- **Appearance:** Light is the default for the Original colours. Switch to Dark in Settings. Light uses a pastel board with tinted mirror halves.
 - **Settings:** Music and Sound volume sliders, Vibration, Screen shake, Appearance, colour theme and mirror style pickers, How to play (live demo boards for every idea), Shop, Awards, About, Credits, Ad privacy (when required), and Reset progress (tap once to arm, again to erase; hidden during a level; keeps settings, packs, keys and bought coins).
 - **Saving:** everything is saved locally with atomic writes and a backup after every tap; half-played levels resume (with their Undo history).
 
@@ -131,12 +131,12 @@ Repository secrets:
 
 - **Crash rule:** a group is blocked if any two of its pieces' paths meet. With mirror symmetry this means exactly "twins sliding toward the mirror crash at the line" (head-on for standing/lying mirrors, at the shared diagonal cell for the corner-to-corner mirror); twins sliding away from or along the mirror never collide.
 - **Twins by geometry, not labels:** a piece's group is "itself plus every exact mirror image of it on the board under the mirror in force". That one rule covers pairs, lonely pieces, the kaleidoscope's groups of four and the turning mirror's changing pairs, and the generator rejects accidental images.
-- **Chapter 3's one-sided blockers are stones that crumble.** Permanent blockers in a path would make pieces unescapable, so stones last N moves (shown on them); that keeps them one-sided and makes them matter.
+- **Stones crumble after successful moves.** The number on a stone shows how many moves it has left.
 - **Chapter 6 uses locks and keys** (not ice) because it adds real ordering, and its tutorial teaches "free the key first".
 - **Chapter 8 (turning mirror)** alternates standing and lying; a piece with no image in the current mirror moves alone, and pair colours follow the current mirror. It is the only chapter where a careless order can strand a piece, so Undo exists (it is harmless elsewhere).
 - **Hearts and stars:** 3 hearts; ★★★ no bumps, ★★ one, ★ more; a hint caps at ★★ (as in Single Shot). An extra heart costs 40 coins or a video, so coins have a second use besides hints.
 - **No interstitials:** the brief's ad policy (banner + rewarded on request + Supporters ad-free) is followed, like Single Shot, rather than Word Lantern's video every 5 levels.
-- **The board stays dark** in light themes and light appearance, so the neon pieces always read.
+- **One-sided stones** appear throughout the campaign. They follow each chapter’s mirror, so a blocker can stop one twin’s partner or an entire four-piece group. Early stones crumble after one successful move. From level 11 onward, each chapter has multiple stones and a longer solution. Later puzzles add longer countdowns and use extra stones to narrow the safe move order.
 - **Game art** (coin, key, chapter key, heart, star, lock, trophy, calendar, bag, theme, watch) is shared with Word Lantern (same author); the app icon, hint bulb, every in-game shape and the audio are new.
 
 ## Credits

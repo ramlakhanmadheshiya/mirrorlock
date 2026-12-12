@@ -48,12 +48,17 @@ static func build(rng: RandomNumberGenerator, prm: Dictionary) -> MirrorLevel:
 	occ.fill(-1)
 	# Stones first: they sit on one side only, so they break the symmetry.
 	var n_stones: int = int(prm.get("stones", 0))
+	var one_sided: bool = bool(prm.get("features", {}).get("one_sided_stones", false))
+	var mirror_ops: Array[String] = l.blocker_mirrors()
 	for s: int in n_stones:
 		for attempt: int in 30:
 			var c: Vector2i = Vector2i(rng.randi_range(0, l.w - 1), rng.randi_range(0, l.h - 1))
 			if occ[l.index(c)] != -1 or _on_axis(l, c):
 				continue
-			var t: int = rng.randi_range(1, maxi(1, mini(m - 1, 2 + s * 2)))
+			if one_sided and mirror_ops.any(func(op: String) -> bool: return occ[l.index(l.mirror_cell(c, op))] == -2):
+				continue
+			var wait_limit: int = int(prm.get("stone_wait_limit", 2 + s * 2))
+			var t: int = rng.randi_range(1, maxi(1, mini(m - 1, wait_limit)))
 			l.stones.append(Vector3i(c.x, c.y, t))
 			occ[l.index(c)] = -2
 			break
@@ -113,6 +118,8 @@ static func build(rng: RandomNumberGenerator, prm: Dictionary) -> MirrorLevel:
 					if Vector2i(s.x, s.y) == c and s.z <= moves_before:
 						stone_used[c] = true
 	if groups.size() < maxi(2, m - 1):
+		return null
+	if one_sided and stone_used.size() != n_stones:
 		return null
 	# Locks: a group that would be free at once is locked until a key group,
 	# which must leave first, has escaped.
@@ -331,6 +338,8 @@ static func check(l: MirrorLevel, a: Dictionary, n: int, features: Dictionary) -
 		return "too shallow"
 	if l.axis == "t" and n >= 2 and int(a.get("timing", 0)) < (1 if n < 12 else 3):
 		return "the turning mirror doesn't matter"
+	if bool(features.get("one_sided_stones", false)) and not stones_matter(l, true):
+		return "no group blocked on only one side"
 	if bool(features.get("stones", false)) and not stones_matter(l):
 		return "stones don't matter"
 	if bool(features.get("lonely", false)) and not lonely_matters(l):
@@ -341,22 +350,24 @@ static func check(l: MirrorLevel, a: Dictionary, n: int, features: Dictionary) -
 
 
 ## A stone matters if some group is held back by a stone alone at the start.
-static func stones_matter(l: MirrorLevel) -> bool:
-	if l.stones.is_empty():
-		return false
-	var rules: MirrorRules = MirrorRules.new(l)
+static func stones_matter(l: MirrorLevel, one_sided: bool = false) -> bool:
+	return not l.stones.is_empty() and _stones_block_group(MirrorRules.new(l), one_sided)
+
+
+static func _stones_block_group(rules: MirrorRules, one_sided: bool) -> bool:
 	for gf: Array in rules.groups_now(rules.full_mask, 0):
 		if bool(gf[1]):
 			continue
 		var g: int = int(gf[0])
 		var only_stone: bool = true
-		var waits: bool = false
-		for i: int in MirrorRules.bits(g):
+		var waiting: int = 0
+		var members: Array[int] = MirrorRules.bits(g)
+		for i: int in members:
 			if rules.block_mask[i] & rules.full_mask & ~g or rules.collide_mask[i] & g or rules.is_locked(i, rules.full_mask):
 				only_stone = false
 			if rules.stone_wait[i] > 0:
-				waits = true
-		if only_stone and waits:
+				waiting += 1
+		if only_stone and waiting > 0 and (not one_sided or waiting < members.size()):
 			return true
 	return false
 
@@ -462,28 +473,140 @@ func params(ci: int, n: int) -> Dictionary:
 ## typical (median) difficulty of its pool. Level 40 takes the hardest pick.
 func chapter_levels(ci: int) -> Array[MirrorLevel]:
 	var ch: Dictionary = plan["chapters"][ci]
+	var authored: Array = [ch["tutorial"]] if ch.has("tutorial") else []
+	authored.append_array(ch.get("opening", []))
 	var pools: Array = []
 	for n: int in range(1, 41):
-		if n == 1 and ch.has("tutorial"):
-			var tut: MirrorLevel = MirrorLevel.from_dict(ch["tutorial"])
-			tut.score = difficulty(tut)
-			pools.append([tut])
+		if n <= authored.size():
+			var level: MirrorLevel = MirrorLevel.from_dict(authored[n - 1])
+			level.score = difficulty(level)
+			pools.append([level])
 		else:
 			pools.append(_pool(ci, n, 0))
-	for extra: int in range(1, 4):
-		var picks: Array = _choose(pools)
+	var max_step: float = float(ch["gen"].get("max_score_step", INF))
+	var vary_stones: bool = ch["gen"].has("campaign_stones")
+	for extra: int in range(4):
+		if extra > 0:
+			# Broaden every non-authored slot before trying a rising sequence again.
+			for n: int in range(authored.size() + 1, 41):
+				(pools[n - 1] as Array).append_array(_pool(ci, n, extra))
+		var picks: Array = _choose(pools, max_step, vary_stones)
 		if not picks.is_empty():
 			var out: Array[MirrorLevel] = []
 			for n: int in range(1, 41):
 				var lv: MirrorLevel = picks[n - 1]
 				lv.id = "%s-%02d" % [ch["id"], n]
 				out.append(lv)
-			return out
-		# No rising sequence yet: widen every pool with a harder plan and retry.
-		for n: int in range(2, 41):
-			(pools[n - 1] as Array).append_array(_pool(ci, n, extra))
+			return tighten_campaign(out, ci)
 	push_error("could not build a rising chapter for %s" % ch["id"])
 	return []
+
+
+## Strengthen later blockers without changing which pieces an existing move
+## refers to. The original solution sets a safe upper bound for each timer.
+func tighten_campaign(levels: Array[MirrorLevel], ci: int) -> Array[MirrorLevel]:
+	var chapter: Dictionary = plan["chapters"][ci]
+	if not chapter["gen"].has("campaign_stones"):
+		return levels
+	var pools: Array = []
+	for i: int in levels.size():
+		var level: MirrorLevel = levels[i]
+		if i < 5:
+			pools.append([level])
+		else:
+			pools.append(_blocker_variants(level, ci, i + 1))
+	var selected: Array[MirrorLevel] = []
+	selected.assign(_choose(pools, float(chapter["gen"]["max_score_step"]), true, true))
+	return selected if not selected.is_empty() else levels
+
+
+func _blocker_variants(level: MirrorLevel, ci: int, n: int) -> Array:
+	var rules: MirrorRules = MirrorRules.new(level)
+	var solution: Array[int] = MirrorSolver.solve(rules)
+	var timer_cap: int = 2 if n < 11 else mini(9, 4 + (n - 11) / 5)
+	var extra: int = 0 if n < 11 else (1 if n < 16 else (2 if n < 21 else 3))
+	var occupied: Dictionary = {}
+	for stone: Vector3i in level.stones:
+		occupied[Vector2i(stone.x, stone.y)] = true
+
+	var old_analysis: Dictionary = MirrorSolver.analyse(rules)
+	var features: Dictionary = params(ci, n)["features"]
+	features["one_sided_stones"] = true
+	var results: Array = [level]
+	var seen: Dictionary = {}
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 46181 + ci * 4507 + n * 113
+	var mirrors: Array[String] = level.blocker_mirrors()
+	var first_crossing: Dictionary = _first_path_crossings(rules, solution, rng, false)
+	for attempt: int in (9 if level.axis == "t" else 48):
+		# Fixed mirrors can use any clean route. Protecting different routes
+		# lets a stone close a lane that was an easy opening on the old board.
+		if level.axis != "t" and attempt > 0 and attempt % 12 == 0:
+			first_crossing = _first_path_crossings(rules, solution, rng, true)
+		var cells: Array[Vector2i] = []
+		for slot: int in level.cell_count():
+			var cell: Vector2i = level.cell_of(slot)
+			if rules.start_owner[slot] < 0 and not occupied.has(cell) and int(first_crossing.get(slot, 0)) > 0:
+				cells.append(cell)
+		var variant: MirrorLevel = MirrorLevel.from_dict(level.to_dict())
+		var placed: Dictionary = occupied.duplicate()
+		for i: int in variant.stones.size():
+			var stone: Vector3i = variant.stones[i]
+			var latest: int = mini(timer_cap, int(first_crossing.get(level.index(Vector2i(stone.x, stone.y)), stone.z)))
+			if latest > stone.z:
+				variant.stones[i].z = rng.randi_range(stone.z, latest)
+		_shuffle(rng, cells)
+		var target: int = level.stones.size() + rng.randi_range(0, extra)
+		for cell: Vector2i in cells:
+			if variant.stones.size() == target:
+				break
+			if mirrors.any(func(op: String) -> bool:
+				var reflected: Vector2i = level.mirror_cell(cell, op)
+				return reflected == cell or placed.has(reflected)):
+				continue
+			var latest: int = mini(timer_cap, int(first_crossing[level.index(cell)]))
+			variant.stones.append(Vector3i(cell.x, cell.y, rng.randi_range(maxi(1, latest - 2), latest)))
+			placed[cell] = true
+		var key: String = str(variant.stones)
+		if variant.stones == level.stones or seen.has(key):
+			continue
+		seen[key] = true
+		var variant_rules: MirrorRules = MirrorRules.new(variant)
+		if not _stones_block_group(variant_rules, true):
+			continue
+		var a: Dictionary = MirrorSolver.analyse(variant_rules)
+		if not check(variant, a, n, features).is_empty():
+			continue
+		# Count real constraints. A stone that only adds ink to the board does
+		# not make it harder to solve.
+		if float(a["branching"]) >= float(old_analysis["branching"]) and int(a["depth"]) <= int(old_analysis["depth"]) and int(a["dead_ends"]) <= int(old_analysis["dead_ends"]):
+			continue
+		variant.score = score_of(variant, a)
+		if variant.score > level.score + 0.05:
+			results.append(variant)
+	return results
+
+
+## Earliest move that needs each exit square along a clean route.
+static func _first_path_crossings(rules: MirrorRules, solution: Array[int], rng: RandomNumberGenerator, vary: bool) -> Dictionary:
+	var crossings: Dictionary = {}
+	var present: int = rules.full_mask
+	for move: int in solution.size():
+		var group: int
+		if vary:
+			var free: Array[int] = []
+			for candidate: Array in rules.groups_now(present, move):
+				if bool(candidate[1]):
+					free.append(int(candidate[0]))
+			group = free[rng.randi_range(0, free.size() - 1)]
+		else:
+			group = rules.group(solution[move], present, move)
+		for i: int in MirrorRules.bits(group):
+			for cell: int in rules.paths[i]:
+				if not crossings.has(cell):
+					crossings[cell] = move
+		present &= ~group
+	return crossings
 
 
 ## Valid candidates for level n (plan borrowed from level n + `ahead` when the
@@ -491,27 +614,73 @@ func chapter_levels(ci: int) -> Array[MirrorLevel]:
 func _pool(ci: int, n: int, ahead: int) -> Array:
 	var prm: Dictionary = params(ci, mini(40, n + ahead))
 	prm["features"] = params(ci, n)["features"]
+	var g: Dictionary = plan["chapters"][ci]["gen"]
+	# These tiers apply to campaign levels. Daily puzzles keep their own boards.
+	for tier: Array in g.get("campaign_stones", []):
+		if n >= int(tier[0]):
+			prm["stones"] = int(tier[1])
+			prm["stone_wait_limit"] = int(tier[2])
+			prm["features"]["one_sided_stones"] = true
+	# A small board can leave too little room for both a solo piece and a stone.
+	for tier: Array in g.get("campaign_board", []):
+		if n >= int(tier[0]):
+			prm["w"] = maxi(int(prm["w"]), int(tier[1]))
+			prm["h"] = maxi(int(prm["h"]), int(tier[2]))
+			prm["groups"] = maxi(int(prm["groups"]), int(tier[3]))
+	if prm["features"].get("one_sided_stones", false):
+		_expand_campaign_board(prm, n)
 	if n == 40:
 		prm["groups"] = int(prm["groups"]) + 1
 		prm["tangle"] = 1.0
 	var out: Array = []
-	for c: int in CANDIDATES * (2 if n == 40 else 1):
+	var one_sided: bool = bool(prm["features"].get("one_sided_stones", false))
+	var candidates: int = CANDIDATES * (2 if one_sided else 1)
+	for c: int in candidates * (2 if n == 40 else 1):
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.seed = 1000003 * (ci + 1) + 7919 * n + 131 * c + 977 * ahead
 		var lv: MirrorLevel = build(rng, prm)
 		if lv == null:
 			continue
-		var a: Dictionary = MirrorSolver.analyse(MirrorRules.new(lv))
+		var rules: MirrorRules = MirrorRules.new(lv)
+		# Discard unsuitable blocker layouts before a turning board's full search.
+		if one_sided and not _stones_block_group(rules, true):
+			continue
+		var a: Dictionary = MirrorSolver.analyse(rules)
 		if not check(lv, a, n, prm["features"]).is_empty():
+			continue
+		if int(a["moves"]) < int(prm.get("min_campaign_moves", 0)):
 			continue
 		lv.score = score_of(lv, a)
 		out.append(lv)
 	return out
 
 
+## Give a longer solution enough room without changing the daily plans.
+static func _expand_campaign_board(prm: Dictionary, n: int) -> void:
+	if n < 11:
+		return
+	var axis: String = str(prm["axis"])
+	var minimum: int = 5 if n < 16 else (6 if n < 21 else (7 if n < 31 else 9))
+	if axis == "k":
+		minimum -= 1
+	if axis == "t":
+		minimum = mini(minimum, 8)
+	prm["min_campaign_moves"] = minimum
+	prm["groups"] = maxi(int(prm["groups"]), minimum)
+	prm["w"] = maxi(int(prm["w"]), 6)
+	prm["h"] = maxi(int(prm["h"]), 6)
+	if minimum < 6:
+		return
+	if axis in ["d", "t", "k"]:
+		prm["w"] = maxi(int(prm["w"]), 8)
+	else:
+		prm["w"] = maxi(int(prm["w"]), 6)
+	prm["h"] = maxi(int(prm["h"]), 8)
+
+
 ## Picks one level per pool with strictly rising scores, closest to each
 ## pool's median (level 40: as hard as possible). [] if impossible.
-func _choose(pools: Array) -> Array:
+func _choose(pools: Array, max_step: float, vary_stones: bool, prefer_harder: bool = false) -> Array:
 	var cost: Array = []
 	var back: Array = []
 	for n: int in pools.size():
@@ -525,7 +694,7 @@ func _choose(pools: Array) -> Array:
 		var b_row: Array[int] = []
 		for k: int in pool.size():
 			var s: float = (pool[k] as MirrorLevel).score
-			var own: float = -s if n == pools.size() - 1 else absf(s - med)
+			var own: float = -s if prefer_harder or n == pools.size() - 1 else absf(s - med)
 			if n == 0:
 				c_row.append(own)
 				b_row.append(-1)
@@ -534,9 +703,13 @@ func _choose(pools: Array) -> Array:
 			var arg: int = -1
 			var prev_pool: Array = pools[n - 1]
 			for j: int in prev_pool.size():
-				if (prev_pool[j] as MirrorLevel).score + 0.05 < s and float(cost[n - 1][j]) < best:
-					best = float(cost[n - 1][j])
-					arg = j
+				var previous: MirrorLevel = prev_pool[j]
+				if s <= previous.score + 0.05 or s - previous.score > max_step or float(cost[n - 1][j]) >= best:
+					continue
+				if vary_stones and _same_stone_positions(previous, pool[k]):
+					continue
+				best = float(cost[n - 1][j])
+				arg = j
 			c_row.append(own + best if arg >= 0 else INF)
 			b_row.append(arg)
 		cost.append(c_row)
@@ -557,6 +730,16 @@ func _choose(pools: Array) -> Array:
 		picks[n] = pools[n][k2]
 		k2 = int(back[n][k2])
 	return picks
+
+
+## Countdown changes alone do not make consecutive blocker placements distinct.
+static func _same_stone_positions(a: MirrorLevel, b: MirrorLevel) -> bool:
+	if a.stones.size() != b.stones.size():
+		return false
+	for stone: Vector3i in a.stones:
+		if not b.stones.any(func(s: Vector3i) -> bool: return s.x == stone.x and s.y == stone.y):
+			return false
+	return true
 
 
 # --- Daily ---------------------------------------------------------------------

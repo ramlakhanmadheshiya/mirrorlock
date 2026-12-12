@@ -108,7 +108,7 @@ Re-render the art any time: `godot --path . res://tests/capture.tscn -- "$PWD/st
 
 | Kind | IDs | Price |
 |---|---|---|
-| One-time packs | `complete_pack`, `supporter_pack`, `theme_pack`, `style_pack` | ₹449, ₹249, ₹149, ₹149 |
+| One-time packs | `complete_pack`, `supporter_pack`, `theme_pack`, `style_pack` | ₹449, ₹249, ₹49, ₹49 |
 | Coin bags (consumed in the app) | `coins_100` … `coins_6000` (10 bags) | ₹29 … ₹449 |
 | Chapter keys (consumed in the app) | `chapter_keys_1` … `chapter_keys_5` | ₹99 each |
 | Level keys (consumed in the app) | `keys_1` … `keys_10` | ₹30 each, 10% off for 5 or more |

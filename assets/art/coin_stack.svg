@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="1" stop-color="#F2A516"/></linearGradient></defs>
-<g><ellipse cx="22" cy="38" rx="15" ry="6" fill="#9A5400"/><rect x="7" y="32" width="30" height="6" fill="#C77B00"/><ellipse cx="22" cy="32" rx="15" ry="6" fill="url(#g)"/></g>
-<g><ellipse cx="25" cy="29" rx="15" ry="6" fill="#9A5400"/><rect x="10" y="23" width="30" height="6" fill="#D88A06"/><ellipse cx="25" cy="23" rx="15" ry="6" fill="url(#g)"/></g>
-<g><ellipse cx="22" cy="20" rx="15" ry="6" fill="#9A5400"/><rect x="7" y="14" width="30" height="6" fill="#E29608"/><ellipse cx="22" cy="14" rx="15" ry="6" fill="url(#g)"/><ellipse cx="22" cy="14" rx="9" ry="3.2" fill="none" stroke="#E08A00" stroke-width="1.6"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 48 48">
+  <defs><linearGradient id="ink" x2=".2" y2="1"><stop stop-color="#FFD479"/><stop offset="1" stop-color="#FFD479" stop-opacity=".68"/></linearGradient></defs>
+  <rect x="4" y="5" width="40" height="39" rx="11" fill="#FFD479" fill-opacity=".14"/>
+  <path d="M11 24v10c0 4 6 7 13 7s13-3 13-7V24" fill="#A96A25"/><path d="M11 27v5c0 4 6 7 13 7s13-3 13-7v-5" fill="#E59E42"/><ellipse cx="24" cy="24" rx="13" ry="7" fill="url(#ink)"/><ellipse cx="24" cy="24" rx="9" ry="4" fill="none" stroke="#FFF0B7" stroke-width="1.5"/><path d="M22 10l9-3 7 6-9 4z" fill="#FFF0B7"/>
+</svg>
