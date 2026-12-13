@@ -43,7 +43,7 @@ static func theme_id() -> String:
 
 static func style_id() -> String:
 	var id: String = str(Profile.setting("style", "neon"))
-	return id if STYLES.has(id) and (id == "neon" or Profile.owns("style_pack")) else "neon"
+	return id if Profile.owns_style(id) else "neon"
 
 
 ## Sets every Style colour from the chosen theme ("Original" keeps the night

@@ -5,7 +5,6 @@ extends Overlay
 const SECTIONS: Array = [
 	["Made by", [
 		["Ramlakhan Madheshiya", "Game design and development", "https://theramlakhan.com/"],
-		["Claude Opus 5.5", "AI co-developer, by Anthropic", ""],
 	]],
 	["Engine", [["Godot Engine 4.7", "MIT licence. godotengine.org", "https://godotengine.org/"]]],
 	["Type", [["Outfit", "By the Outfit Project Authors. SIL Open Font License 1.1.", ""]]],

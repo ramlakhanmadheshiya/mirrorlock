@@ -58,13 +58,14 @@ func _today_counter(key: String) -> Dictionary:
 	return c
 
 
-## Free hints left today (3 a day, 6 for Supporters), refilled at local midnight.
+## The daily free allowance, refilled at local midnight.
 func free_hints_left() -> int:
-	var allowed: int = Economy.SUPPORTER_FREE_HINTS if is_supporter() else Economy.FREE_HINTS
-	return maxi(0, allowed - int(_today_counter("hints").get("used", 0)))
+	return maxi(0, Economy.FREE_HINTS - int(_today_counter("hints").get("used", 0)))
 
 
 func use_free_hint() -> bool:
+	if bought("complete_pack"):
+		return true
 	if free_hints_left() <= 0:
 		return false
 	var c: Dictionary = _today_counter("hints")
@@ -299,10 +300,39 @@ func trial_left(product: String) -> int:
 	return maxi(0, until - int(Time.get_unix_time_from_system()))
 
 
-func start_trial(product: String) -> void:
+func can_start_trial(product: String) -> bool:
+	return (product in ["theme_pack", "style_pack"] and not bought(product)
+		and _d["trial_day"] != Catalog.today_key()
+		and trial_left("theme_pack") == 0 and trial_left("style_pack") == 0)
+
+
+func start_trial(product: String) -> bool:
+	if not can_start_trial(product):
+		return false
+	_d["trial_day"] = Catalog.today_key()
 	_d["trials"][product] = int(Time.get_unix_time_from_system()) + Economy.TRIAL_SECONDS
 	Save.mark_dirty()
 	purchases_changed.emit()
+	return true
+
+
+func owns_style(id: String) -> bool:
+	return Look.STYLES.has(id) and (id == "neon" or owns("style_pack") or bool(_d["coin_styles"].get(id, false)))
+
+
+func buy_style(id: String) -> bool:
+	if not Look.STYLES.has(id) or id == "neon" or bought("style_pack") or _d["coin_styles"].has(id):
+		return false
+	if coins() < Economy.TWIN_STYLE_COST:
+		return false
+	_d["coin_styles"][id] = true
+	# A reset keeps unspent paid coins and the style. Consume earned coins first.
+	var paid: int = mini(coins(), int(_d["coins_bought"]))
+	var paid_cost: int = maxi(0, Economy.TWIN_STYLE_COST - (coins() - paid))
+	_d["coins_bought"] = maxi(0, int(_d["coins_bought"]) - paid_cost)
+	spend(Economy.TWIN_STYLE_COST)
+	purchases_changed.emit()
+	return true
 
 
 ## "42:13" left on a trial (or "" when none).

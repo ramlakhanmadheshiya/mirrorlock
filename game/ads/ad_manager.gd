@@ -2,12 +2,12 @@ extends Node
 ## All ad decisions live here so ads stay polite:
 ## - a small banner at the bottom of the home, chapter, level and game screens,
 ##   with layout space reserved so it never covers a button;
-## - a rewarded video only when the player asks for one (a hint or a heart when
-##   coins run out, free coins, a level or chapter key, or a pack trial);
+## - a rewarded video only when the player asks for one (a hint after the
+##   free allowance, an extra heart, coins, a key or a pack trial);
 ## - no full-screen ads between levels, by design.
 ## The banner loads a fresh ad when the player moves between screens, at most
-## once every BANNER_REFRESH_SECONDS (AdMob asks for at least 30 s between
-## refreshes). Supporters see no banners.
+## once every BANNER_REFRESH_SECONDS. Supporters see no banners.
+## Complete pack owners do not receive any ads.
 ## Providers: AdMob on Android (plugin), a visible mock on debug desktop builds,
 ## and nothing at all elsewhere (web, release desktop).
 
@@ -25,6 +25,7 @@ var _last_banner_load_msec: int = -1000000
 ## Banner height in viewport units (0 when no banner is showing).
 var banner_height: float = 0.0
 var _banner_on: bool = false
+var _rewarded_in_progress: bool = false
 
 
 func _ready() -> void:
@@ -88,7 +89,8 @@ func screen_changed() -> void:
 
 
 func rewarded_ready() -> bool:
-	return provider != null and provider.rewarded_ready()
+	return (not _rewarded_in_progress and not Profile.bought("complete_pack")
+		and provider != null and provider.rewarded_ready())
 
 
 ## Plays a rewarded video; callback(ok) is true if the reward was earned.
@@ -96,7 +98,9 @@ func show_rewarded(callback: Callable) -> void:
 	if not rewarded_ready():
 		callback.call(false)
 		return
+	_rewarded_in_progress = true
 	provider.show_rewarded(func(ok: bool) -> void:
+		_rewarded_in_progress = false
 		rewarded_finished.emit(ok)
 		callback.call(ok)
 	)

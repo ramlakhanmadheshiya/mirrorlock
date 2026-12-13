@@ -55,9 +55,9 @@ func _draw() -> void:
 		var r: Rect2 = Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s))
 		if on:
 			draw_texture_rect(Style.glow_texture(), r.grow(s * 0.3), false, Color(Style.HEART, 0.3))
-			draw_texture_rect(UIKit.art("heart"), r, false)
+			draw_texture_rect(UIKit.art("heart_play"), r, false)
 		else:
-			draw_texture_rect(UIKit.art("heart"), r, false, Color(0.25, 0.22, 0.45, 0.55 + 0.45 * (_heart_pop if k == hearts else 0.0)))
+			draw_texture_rect(UIKit.art("heart_play"), r, false, Color(0.25, 0.22, 0.45, 0.55 + 0.45 * (_heart_pop if k == hearts else 0.0)))
 	for k: int in 3:
 		var s2: float = 32.0 * (1.0 + (0.35 * _bump if k == stars else 0.0))
 		var c2: Vector2 = Vector2(cols[1] + (float(k) - 1.0) * 40.0, 55)

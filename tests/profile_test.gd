@@ -68,8 +68,8 @@ func _coins_and_free_hints() -> void:
 	t.eq(Profile.coins(), Economy.START_COINS, "new players start with coins")
 	t.ok(not Profile.spend(Economy.START_COINS + 1), "cannot overspend")
 	t.eq(Profile.coins(), Economy.START_COINS, "a failed spend changes nothing")
-	t.ok(Profile.spend(Economy.HINT_COST), "can pay for a hint")
-	t.eq(Profile.coins(), Economy.START_COINS - Economy.HINT_COST, "hint cost deducted")
+	t.ok(Profile.spend(Economy.HEART_COST), "can pay for an extra heart")
+	t.eq(Profile.coins(), Economy.START_COINS - Economy.HEART_COST, "heart cost deducted")
 	t.eq(Profile.free_hints_left(), Economy.FREE_HINTS, "three free hints a day")
 	for i: int in Economy.FREE_HINTS:
 		t.ok(Profile.use_free_hint(), "free hint %d" % (i + 1))
@@ -77,7 +77,7 @@ func _coins_and_free_hints() -> void:
 	Save.data["hints"]["day"] = "2000-01-01"
 	t.eq(Profile.free_hints_left(), Economy.FREE_HINTS, "free hints refill on a new day")
 	Profile.add_coins(-50)
-	t.eq(Profile.coins(), Economy.START_COINS - Economy.HINT_COST, "negative rewards are ignored")
+	t.eq(Profile.coins(), Economy.START_COINS - Economy.HEART_COST, "negative rewards are ignored")
 
 
 func _stars_and_rewards() -> void:
@@ -202,10 +202,13 @@ func _store_purchases() -> void:
 	Store.buy("supporter_pack")
 	t.ok(Profile.is_supporter(), "Supporter pack bought")
 	Save.data["hints"]["day"] = ""
-	t.eq(Profile.free_hints_left(), Economy.SUPPORTER_FREE_HINTS, "supporters get more free hints")
+	t.eq(Profile.free_hints_left(), Economy.FREE_HINTS, "supporters get three free hints")
 	var coins: int = Profile.coins()
 	var keys: int = Profile.keys()
 	Store.buy("complete_pack")
+	for i: int in 10:
+		t.ok(Profile.use_free_hint(), "Complete always grants a hint")
+	t.eq(Profile.free_hints_left(), Economy.FREE_HINTS, "Complete does not consume the daily allowance")
 	t.eq(Profile.coins(), coins + Store.COMPLETE_COINS, "the Complete pack adds its coins")
 	t.eq(Profile.keys(), keys + Store.COMPLETE_KEYS, "and its keys")
 	t.ok(Profile.bought("theme_pack") and Profile.bought("style_pack"), "and every pack")
@@ -259,14 +262,23 @@ func _trials_and_looks() -> void:
 	Save.data["owned"] = {}
 	Profile.set_setting("theme", "ocean")
 	t.eq(Look.theme_id(), "chapters", "a locked theme falls back to chapter colours")
-	Profile.start_trial("theme_pack")
+	t.ok(Profile.start_trial("theme_pack"), "the first daily trial starts")
 	t.ok(Profile.owns("theme_pack") and not Profile.bought("theme_pack"), "a video trial grants the pack, not a purchase")
 	t.eq(Look.theme_id(), "ocean", "the trial theme applies")
-	t.ok(Profile.trial_clock("theme_pack").begins_with("59:") or Profile.trial_clock("theme_pack").begins_with("60:"), "an hour on the clock")
+	t.ok(Profile.trial_left("theme_pack") in range(899, 901), "15 minutes on the clock")
 	Save.data["trials"]["theme_pack"] = 1
 	t.eq(Look.theme_id(), "chapters", "when the trial ends the theme reverts")
+	t.ok(not Profile.start_trial("style_pack"), "the second pack shares the same daily allowance")
+	Save.data["trial_day"] = "2000-01-01"
+	t.ok(Profile.start_trial("style_pack"), "another trial is available the next day")
+	Save.data["trials"]["style_pack"] = 1
 	Profile.set_setting("style", "prism")
 	t.eq(Look.style_id(), "neon", "a locked style falls back to Neon")
+	var coins: int = Profile.coins()
+	t.ok(Profile.buy_style("prism"), "unlock one style for coins")
+	t.ok(not Profile.buy_style("prism"), "a second purchase is rejected")
+	t.eq(Profile.coins(), coins - Economy.TWIN_STYLE_COST, "the style is charged once")
+	t.eq(Look.style_id(), "prism", "a coin-owned style applies without the pack")
 	t.ok(Look.pair_color(0, "neon") != Look.pair_color(1, "neon"), "neighbouring pairs get different colours")
 
 
@@ -277,6 +289,8 @@ func _reset_keeps_purchases() -> void:
 	var chapter_keys: int = Profile.chapter_keys()
 	Profile.reset_all()
 	t.ok(Profile.is_supporter(), "a reset keeps packs")
+	t.ok(Profile.owns_style("prism"), "reset keeps a twin style bought with coins")
+	t.ok(not Profile.can_start_trial("theme_pack"), "reset keeps the daily trial limit")
 	t.eq(Profile.chapter_keys(), chapter_keys, "a reset keeps chapter keys")
 	t.eq(Profile.keys(), keys, "a reset keeps keys")
 	t.eq(Profile.coins(), Economy.START_COINS + 2000, "a reset keeps bought coins, not earned ones")

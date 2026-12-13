@@ -55,6 +55,7 @@ func build() -> void:
 	_video = UIKit.button("", "soft", Style.AMBER, 80, 23, "art:watch")
 	_video.name = "VideoKey"
 	_video.pressed.connect(_watch)
+	_video.visible = not Profile.bought("complete_pack")
 	body.add_child(_video)
 	_status = UIKit.para("", Style.SIZE_SMALL, Style.MUTED)
 	_status.name = "Status"

@@ -318,15 +318,21 @@ func _turn_axis() -> void:
 
 
 func _check_stones() -> void:
+	var broken: Array[Vector2] = []
 	for s: Vector3i in state.level.stones:
 		if s.z == state.moves:
-			var key: int = state.level.index(Vector2i(s.x, s.y))
-			_stone_fade[key] = 1.0
-			var c: Vector2 = cell_center(Vector2i(s.x, s.y))
-			get_tree().create_timer(0.12).timeout.connect(func() -> void:
-				_spray(c, 14, Color("9AA3C7"), Vector2.ZERO)
-				Audio.play("crumble", 1.0, -4.0)
-			)
+			var cell: Vector2i = Vector2i(s.x, s.y)
+			_stone_fade[state.level.index(cell)] = 1.0
+			broken.append(cell_center(cell))
+	if broken.is_empty():
+		return
+	var audible: bool = input_enabled
+	get_tree().create_timer(0.12).timeout.connect(func() -> void:
+		for center: Vector2 in broken:
+			_spray(center, 14, Color("9AA3C7"), Vector2.ZERO)
+		if audible:
+			Audio.play("crumble", 1.0, -13.0)
+	)
 
 
 func show_hint(piece: int) -> void:
@@ -607,7 +613,9 @@ func _draw_piece(i: int) -> void:
 	# Hint: a pulsing ring around the safe group.
 	if _hint & (1 << i):
 		var pulse: float = 0.5 + 0.5 * sin(_t * 6.0)
-		draw_style_box(_box(Color(0, 0, 0, 0), Color(Style.GOLD, 0.55 + 0.4 * pulse), 4, radius + 6), r.grow(6.0 + 5.0 * pulse))
+		var halo: Rect2 = r.grow(7.0 + 2.0 * pulse)
+		draw_style_box(_box(Color.TRANSPARENT, Color.WHITE, 8, radius + 8), halo)
+		draw_style_box(_box(Color.TRANSPARENT, Style.HINT_INK, 4, radius + 10), halo.grow(2.0))
 
 
 func _chevron(c: Vector2, d: Vector2, s: float, col: Color, width: float) -> void:
@@ -635,7 +643,7 @@ func _draw_link() -> void:
 	var members: Array[int] = MirrorRules.bits(_pressed | _hint)
 	if members.size() < 2:
 		return
-	var col: Color = Color(Style.GOLD if _hint else _colors[members[0]], 0.8)
+	var col: Color = Style.HINT_INK if _hint else Color(_colors[members[0]], 0.8)
 	var a: Vector2 = piece_center(members[0])
 	for k: int in range(1, members.size()):
 		var b: Vector2 = piece_center(members[k])
@@ -643,7 +651,11 @@ func _draw_link() -> void:
 		var steps: int = int(dist / 14.0)
 		for s: int in steps:
 			if s % 2 == 0:
-				draw_line(a.lerp(b, float(s) / steps), a.lerp(b, float(s + 1) / steps), col, 3.0, true)
+				var from: Vector2 = a.lerp(b, float(s) / steps)
+				var to: Vector2 = a.lerp(b, float(s + 1) / steps)
+				if _hint:
+					draw_line(from, to, Color.WHITE, 8.0, true)
+				draw_line(from, to, col, 4.0 if _hint else 3.0, true)
 
 
 func _draw_ghost(target: Vector2) -> void:

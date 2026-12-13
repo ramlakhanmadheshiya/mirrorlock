@@ -28,6 +28,9 @@ static var DARK: bool = true
 ## Fixed colours that read on any theme.
 const PAPER: Color = Color("F4F5FF")
 const PAPER_INK: Color = Color("101718")
+const ACTION: Color = Color("5041B9")
+const HINT_INK: Color = Color("4333A5")
+const HINT_PALE: Color = Color("ECE6FF")
 const GOLD: Color = Color("FFD45C")
 const ERROR: Color = Color("FF4F6A")
 const HEART: Color = Color("FF4F7B")

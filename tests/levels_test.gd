@@ -26,6 +26,7 @@ func _init() -> void:
 	t.eq(per, 40, "40 levels per chapter")
 	var tiers: Array = plan["difficulty"]["tiers"]
 	var ids: Dictionary = {}
+	var seen_layouts: Array[MirrorLevel] = []
 	var total: int = 0
 	var harder_boards: int = 0
 	for ci: int in chapters.size():
@@ -35,12 +36,20 @@ func _init() -> void:
 		var scores: Array[float] = []
 		var blocker_cells: Dictionary = {}
 		var prior_stones: Array[Vector2i] = []
+		var longest_wait: int = 0
 		for i: int in levels.size():
 			var lv: MirrorLevel = MirrorLevel.from_dict(levels[i])
 			var n: int = i + 1
 			t.eq(lv.id, "%s-%02d" % [ch["id"], n], "level id order")
 			t.ok(not ids.has(lv.id), "unique id %s" % lv.id)
 			ids[lv.id] = true
+			var similar: String = ""
+			for other: MirrorLevel in seen_layouts:
+				if LevelGenerator.layout_overlap(lv, other) >= 0.75:
+					similar = other.id
+					break
+			t.ok(similar.is_empty(), "%s has a distinct layout (%s)" % [lv.id, similar])
+			seen_layouts.append(lv)
 			_check_level(t, lv, ci, n)
 			if _check_campaign_stones(t, lv, n, ch["gen"]["campaign_stones"]):
 				harder_boards += 1
@@ -49,6 +58,7 @@ func _init() -> void:
 				var cell: Vector2i = Vector2i(stone.x, stone.y)
 				cells.append(cell)
 				blocker_cells[cell] = true
+				longest_wait = maxi(longest_wait, stone.z)
 			cells.sort()
 			t.ok(cells != prior_stones, "%s moves the blockers from the previous level" % lv.id)
 			prior_stones = cells
@@ -93,6 +103,7 @@ func _init() -> void:
 				cnt += 1
 			t.ok(sum / cnt > prev_mean, "%s: %s levels are harder than the tier before" % [ch["id"], tier["name"]])
 			prev_mean = sum / cnt
+		t.ok(longest_wait >= 9, "%s has long countdowns in its advanced puzzles" % ch["id"])
 		t.eq(scores.max(), scores[39], "%s: level 40 is the hardest" % ch["id"])
 	t.eq(total, 360, "360 levels in all")
 	t.ok(harder_boards >= 70, "the campaign regularly uses extra stones or extended countdowns")
@@ -157,9 +168,8 @@ func _check_campaign_stones(t: Check, level: MirrorLevel, n: int, tiers: Array) 
 		if n >= int(tier[0]):
 			expected = int(tier[1])
 			max_wait = int(tier[2])
-	var extra: int = 0 if n < 11 else (1 if n < 16 else (2 if n < 21 else 3))
-	var extension: int = max_wait if n <= 5 else (2 if n < 11 else mini(9, 4 + (n - 11) / 5))
-	t.ok(level.stones.size() >= expected and level.stones.size() <= expected + extra, "%s: blocker count matches its stage" % level.id)
+	var limits: Vector2i = LevelGenerator.challenge_limits(n, expected, max_wait)
+	t.ok(level.stones.size() >= expected and level.stones.size() <= limits.x, "%s: blocker count matches its stage" % level.id)
 	var harder: bool = level.stones.size() > expected
 	t.ok(LevelGenerator.stones_matter(level, true), "%s: a group is stopped on only one side" % level.id)
 	var mirrors: Array[String] = level.ops_at(0)
@@ -167,7 +177,7 @@ func _check_campaign_stones(t: Check, level: MirrorLevel, n: int, tiers: Array) 
 		mirrors.append_array(level.ops_at(1))
 	for stone: Vector3i in level.stones:
 		var cell: Vector2i = Vector2i(stone.x, stone.y)
-		t.ok(stone.z <= maxi(max_wait, extension), "%s: countdown fits its stage" % level.id)
+		t.ok(stone.z <= limits.y, "%s: countdown fits its stage" % level.id)
 		harder = harder or stone.z > max_wait
 		for op: String in mirrors:
 			var opposite: Vector2i = level.mirror_cell(cell, op)

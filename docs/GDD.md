@@ -9,7 +9,7 @@ Mirrorlock is a portrait escape puzzle with a twist that reads in three seconds:
 - **Monument Valley, Two Dots, I Love Hue:** calm palettes, one obvious action per screen, audio that rewards.
 
 ## Player promise
-You read a symmetric board, spot the pair that's free, tap once and watch both twins zip off together with a chime. Then the symmetry starts to break, and you have to read both halves.
+You read a symmetric board, spot the pair that's free, tap once and watch both twins zip off together with a soft pluck. Then the symmetry starts to break, and you have to read both halves.
 
 ## Core loop
 1. Look at the board. Twins share a colour and breathe in step; pressing a piece lights up its twin and draws a dotted line between them through the mirror.
@@ -70,7 +70,7 @@ Built on the phone from the date (`LevelGenerator.daily`): the date seeds the ge
 
 ## Feel
 - **Tap:** pressing lifts the group and draws a dotted link through the mirror; a tick haptic.
-- **Escape:** the group zips off with ease-in acceleration and colour trails; sparks burst where each piece leaves the board; a whoosh, then a two-bell chime a fifth apart when twins leave together (rising through the pentatonic as the level goes on); a success haptic.
+- **Escape:** the group zips off with ease-in acceleration and colour trails; sparks burst where each piece leaves the board; a short wooden pluck; a success haptic.
 - **Bump:** everyone nudges forward the same amount, hits, and springs back with an elastic ease; the obstacle cells flash red, red sparks, screen shake (can be turned off), a thud and a falling third; the lost heart pops in the HUD; an error haptic.
 - **Turning mirror:** the line swings a quarter turn with a back ease and pair colours cross-fade to the new pairing.
 - **Stones** crumble into grit with a sound; **locks** pop away when their key escapes.
@@ -87,6 +87,6 @@ Built on the phone from the date (`LevelGenerator.daily`): the date seeds the ge
 Ads come from AdMob through the Poing plugin and purchases from Google Play Billing (rules in `game/ads/ad_manager.gd` and `game/autoload/store.gd`):
 - **Banner** at the bottom of every screen, its space reserved so it never covers a button; refreshed on screen changes at most every 30 s.
 - **No interstitials**, by design.
-- **Rewarded** only when the player asks: a hint or a heart when out of coins, free coins (5 a day), a level key (5 a day), a chapter key (1 a day), a one-hour trial of the Theme or Mirror styles pack.
-- **Hints:** 3 free a day (6 for Supporters), then 30 coins.
-- **Shop:** Complete pack, Supporter pack (no banner, 6 free hints a day), Theme pack, Mirror styles, coin bags, chapter keys (1–5), level keys (1–10, 10% off for 5+), tip jar. Supporters are ad-free.
+- **Rewarded** only when the player asks: an extra hint or heart, free coins (5 a day), a level key (5 a day), a chapter key (1 a day), one shared 15-minute daily trial of either the Theme or Mirror styles pack.
+- **Hints:** 3 free per day. Each extra hint requires a completed video. Complete includes unlimited hints without ads.
+- **Shop:** Complete pack, Supporter pack (no banner), Theme pack, Mirror styles, coin bags, chapter keys (1–5), level keys (1–10, 10% off for 5+), tip jar. Complete removes all ads. Twin styles can be bought individually for 300 coins.

@@ -12,13 +12,13 @@ signal price_updated(product: String, price: String)
 ## One-time packs, in shop order. "tier" picks the fallback price shown until
 ## Google Play answers.
 const PRODUCTS: Dictionary = {
-	"complete_pack": {"name": "Complete pack", "tier": 3, "blurb": "Everything below, plus 1,000 coins",
-		"perks": ["No banner ads", "No video ads between levels", "6 free hints every day", "11 colour themes", "6 mirror styles", "1,000 coins and 5 level keys", "Yours to keep after one purchase"]},
-	"supporter_pack": {"name": "Supporter pack", "tier": 2, "blurb": "Banner-free play and 6 daily hints",
-		"perks": ["No banner ads", "No video ads between levels", "6 free hints every day instead of 3", "Yours to keep after one purchase"]},
+	"complete_pack": {"name": "Complete pack", "tier": 3, "blurb": "Ad-free play · unlimited hints",
+		"perks": ["No banner ads", "No video ads between levels", "Unlimited hints without ads", "11 colour themes", "6 mirror styles", "1,000 coins and 5 level keys", "Yours to keep after one purchase"]},
+	"supporter_pack": {"name": "Supporter pack", "tier": 2, "blurb": "Banner-free play · 3 daily hints",
+		"perks": ["No banner ads", "No video ads between levels", "3 free hints every day", "Watch a video for each extra hint", "Yours to keep after one purchase"]},
 	"theme_pack": {"name": "Theme pack", "tier": 1, "rupees": 49, "blurb": "Paper, Daylight, Ocean, Sakura and 7 more", "trial": true,
 		"perks": ["11 colour themes for the whole app", "Pick one any time in Settings", "Yours to keep after one purchase"]},
-	"style_pack": {"name": "Mirror styles", "tier": 1, "rupees": 49, "blurb": "Prism, Candy, Ember and 3 more", "trial": true,
+	"style_pack": {"name": "Mirror styles", "tier": 1, "rupees": 49, "blurb": "6 twin styles · available individually for coins", "trial": true,
 		"perks": ["6 new looks for the twin pieces", "Pick one any time in Settings", "Yours to keep after one purchase"]},
 }
 ## Coin bags: consumable, smallest first; bigger bags give more coins per rupee.

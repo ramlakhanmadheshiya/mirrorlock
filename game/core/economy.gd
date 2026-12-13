@@ -13,11 +13,10 @@ const DAILY_REWARD: int = 30
 const STREAK_BONUS_PER_DAY: int = 5
 const STREAK_BONUS_CAP_DAYS: int = 6
 
-## Free hints each day, refilled at local midnight (Supporters get more).
+## Free hints each day, refilled at local midnight.
 const FREE_HINTS: int = 3
-const SUPPORTER_FREE_HINTS: int = 6
-## A hint once the free ones are used up.
-const HINT_COST: int = 30
+## Permanent unlock of a single twin style.
+const TWIN_STYLE_COST: int = 300
 ## One more heart after running out, instead of starting again.
 const HEART_COST: int = 40
 ## "Free coins" videos in the shop.
@@ -28,7 +27,7 @@ const VIDEO_KEYS_PER_DAY: int = 5
 ## Chapter keys (open a whole locked chapter) from videos.
 const VIDEO_CHAPTER_KEYS_PER_DAY: int = 1
 ## Cosmetic pack trial from a video.
-const TRIAL_SECONDS: int = 3600
+const TRIAL_SECONDS: int = 15 * 60
 
 
 ## ★★★ with no bumps, ★★ with one, ★ with more.

@@ -15,7 +15,7 @@ var _start_scroll: float = 0.0
 var _velocity: float = 0.0
 var _last_pointer: float = 0.0
 var _last_msec: int = 0
-var _muted: Array[BaseButton] = []
+var _muted: Dictionary = {}
 
 
 func _init() -> void:
@@ -125,23 +125,42 @@ func _process(delta: float) -> void:
 
 ## While dragging, buttons under the finger must not fire on release.
 func _mute_buttons() -> void:
-	_muted.clear()
 	_collect(content)
-	for b: BaseButton in _muted:
-		b.disabled = true
 
 
 func _collect(n: Node) -> void:
 	for child: Node in n.get_children():
 		if child is BaseButton and not (child as BaseButton).disabled:
-			_muted.append(child)
+			var b: BaseButton = child
+			# Disable activation during the drag while keeping each row's normal appearance.
+			_muted[b] = [
+				b.get_theme_stylebox("disabled") if b.has_theme_stylebox_override("disabled") else null,
+				b.get_theme_color("font_disabled_color") if b.has_theme_color_override("font_disabled_color") else null,
+				b.get_theme_color("icon_disabled_color") if b.has_theme_color_override("icon_disabled_color") else null,
+			]
+			b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("normal"))
+			b.add_theme_color_override("font_disabled_color", b.get_theme_color("font_color"))
+			b.add_theme_color_override("icon_disabled_color", b.get_theme_color("icon_normal_color"))
+			b.disabled = true
 		_collect(child)
 
 
 func _unmute() -> void:
 	for b: BaseButton in _muted:
-		if is_instance_valid(b):
-			b.disabled = false
-			if b.scale != Vector2.ONE:
-				b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if not is_instance_valid(b):
+			continue
+		var original: Array = _muted[b]
+		if original[0] == null:
+			b.remove_theme_stylebox_override("disabled")
+		else:
+			b.add_theme_stylebox_override("disabled", original[0])
+		for i: int in range(1, 3):
+			var key: String = "font_disabled_color" if i == 1 else "icon_disabled_color"
+			if original[i] == null:
+				b.remove_theme_color_override(key)
+			else:
+				b.add_theme_color_override(key, original[i])
+		b.disabled = false
+		if b.scale != Vector2.ONE:
+			b.create_tween().tween_property(b, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_muted.clear()

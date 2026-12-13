@@ -25,7 +25,7 @@ func build() -> void:
 
 	list.add_child(UIKit.caption("Coins and keys", Style.AMBER, Style.SIZE_CAPTION, HORIZONTAL_ALIGNMENT_LEFT))
 	list.add_child(_link_row("chapter_keys", "Chapter keys", "Open a locked chapter now · up to 5 at a time", "Product_chapter_keys", func() -> void: app.open(ChapterKeyCard.new())))
-	list.add_child(_link_row("coins", "Coins", "Bags of 100 to 6,000 · free coins from a video", "Product_coins", func() -> void: app.open(CoinsCard.new())))
+	list.add_child(_link_row("coins", "Coins", "Bags of 100 to 6,000" if Profile.bought("complete_pack") else "Bags of 100 to 6,000 · free coins from a video", "Product_coins", func() -> void: app.open(CoinsCard.new())))
 	list.add_child(_link_row("keys", "Level keys", "Open any locked level · 10% off for 5+", "Product_keys", func() -> void: app.open(KeysCard.new())))
 	var n: int = Profile.tips_given()
 	list.add_child(_link_row("tips", "Tip jar", "Say thanks, as often as you like" if n == 0 else "You've tipped %d %s. Thank you ♥" % [n, "time" if n == 1 else "times"], "TipJar", func() -> void: app.open(TipCard.new())))
@@ -95,7 +95,7 @@ func _product_row(id: String) -> Button:
 	b.name = "Product_" + id
 	b.custom_minimum_size = Vector2(0, 150 if featured else 132)
 	b.focus_mode = Control.FOCUS_ALL
-	_style_row(b, Style.SURFACE.lerp(Style.AMBER, 0.15) if featured else Style.SURFACE, Style.AMBER if featured else Color.TRANSPARENT)
+	_style_row(b, Style.SURFACE.lerp(Style.ACTION, 0.09) if featured else Style.SURFACE, Color(Style.ACTION, 0.45) if featured else Style.CARD_EDGE)
 	UIKit.juice(b)
 	b.pressed.connect(func() -> void: _open_product(id))
 	var row: HBoxContainer = UIKit.hbox(18, BoxContainer.ALIGNMENT_BEGIN)

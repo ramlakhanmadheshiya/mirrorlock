@@ -32,9 +32,6 @@ func build() -> void:
 	me.pressed.connect(func() -> void: OS.shell_open(AUTHOR_SITE))
 	body.add_child(me)
 	body.add_child(UIKit.label("Game designer and developer · theramlakhan.com", Style.SIZE_CAPTION, Style.MUTED))
-	body.add_child(UIKit.gap(2))
-	body.add_child(UIKit.label("Claude Opus 5.5", Style.SIZE_BODY, Style.INK, 500))
-	body.add_child(UIKit.label("AI co-developer, by Anthropic", Style.SIZE_CAPTION, Style.MUTED))
 	body.add_child(UIKit.gap(8))
 	var row: HBoxContainer = UIKit.hbox(12)
 	for item: Array in [["Website", "", "globe"], ["Help", "help/", "circle-help"], ["Privacy", "privacy/", "shield"]]:

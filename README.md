@@ -5,7 +5,7 @@
 Made with Godot 4.7.2 (GDScript, Compatibility renderer, so it also runs on the web). Portrait-first; works with touch, mouse and keyboard.
 
 **Play / download:** https://theramlakhan.com/mirrorlock/ (browser version and Android APK)
-**Made by:** [Ramlakhan Madheshiya](https://theramlakhan.com), with Claude as AI co-developer.
+**Made by:** [Ramlakhan Madheshiya](https://theramlakhan.com).
 
 ## The game
 
@@ -27,7 +27,7 @@ Made with Godot 4.7.2 (GDScript, Compatibility renderer, so it also runs on the 
 
   Every chapter follows the same curve: 1–5 easy, 6–10 easy–medium, 11–20 medium, 21–30 medium–hard, 31–39 hard, 40 extreme. `tests/levels_test.gd` checks that every level is harder than the one before, every tier harder on average than the one before, and level 40 the hardest of its chapter.
 - **Three stars.** No bumps ★★★, one bump ★★, more ★; using a hint makes ★★ the most. A HEARTS / STARS / LEFT strip over the board shows what is still on offer.
-- **Hints and Undo:** a hint lights up a pair that can leave safely (the solver's next safe tap). 3 free hints a day, refilled at midnight (6 for Supporters); after that 30 coins, and **out of coins the player can watch a rewarded video for the hint** (on the web, where no video can play, it is free). Undo takes back the last move (no refund of hearts).
+- **Hints and Undo:** a hint lights up a pair that can leave safely (the solver's next safe tap). Three free hints reset at local midnight. Each extra hint requires a completed rewarded video. The Complete pack includes unlimited hints without ads. Undo takes back the last move (no refund of hearts).
 - **Progress:** levels open one at a time; clearing 15 levels in a chapter opens the next. A level key opens any locked level early. A **chapter key** opens a whole locked chapter (its level 1); you earn one by clearing level 40 of any chapter, can buy 1–5, or get one a day from a video. Locked levels are still shown on the level grid.
 - **Daily Mirror:** built on the phone from the date (`LevelGenerator.daily`), with no server and no stored pool, so it never runs out. Everyone gets the same puzzle on the same date: the date seeds the generator, the rules rotate through all nine chapters (every mirror kind appears), and difficulty follows the week (Monday gentlest, Sunday hardest). A test builds a full year of dailies and pins one puzzle, so an accidental generator change is caught. Shareable like any level.
 - **Rewards** (each paid once): +5 coins for a first clear, +5 for every new star, +100 and an award for finishing a chapter, +30 (plus a streak bonus) for the Daily Mirror, and 26 awards in all.
@@ -35,21 +35,23 @@ Made with Godot 4.7.2 (GDScript, Compatibility renderer, so it also runs on the 
 
   | Product | What it gives |
   |---|---|
-  | Complete pack | Everything below, plus 1,000 coins and 5 level keys |
-  | Supporter pack | No banner ads. No video ads between levels. Six free hints a day instead of three. |
-  | Theme pack | 11 colour themes (9 dark, 2 light) that recolour the whole app (1-hour trial from a video) |
-  | Mirror styles | 6 styles for the twin pieces: Prism, Candy, Ember, Glass, Jewel, Mono (1-hour trial from a video) |
+  | Complete pack | Ad-free play, unlimited hints, all themes and twin styles, 1,000 coins and 5 level keys |
+  | Supporter pack | No banner ads. No video ads between levels. Three free hints per day, then one video per extra hint. |
+  | Theme pack | 11 colour themes. ₹49 for the pack. |
+  | Mirror styles | Six styles. ₹49 for the pack or 300 coins per style. |
   | Chapter keys | 1–5; each opens a whole locked chapter; plus one free from a video a day |
   | Coin bags | 100 to 6,000 coins; plus free coins from a video (5 a day) |
   | Level keys | 1–10 keys, 10% off for 5+; plus a free key from a video (5 a day) |
   | Tip jar | Say thanks; unlocks nothing. Four quick amounts, or pick any of 190 tips (₹10 to ₹1,000 in steps of 10, then ₹1,100 to ₹10,000 in steps of 100) with − / + and a slider; every price shows in the player's own currency |
 
+  Watch a video for one shared 15-minute trial per day. Choose either colours or twin styles.
+
   Product ids and Play Console setup: [`store/PLAY_PRODUCTS.md`](store/PLAY_PRODUCTS.md) and [`store/PLAY_CONSOLE.md`](store/PLAY_CONSOLE.md). Every price on screen comes from `Store.price()`: Google Play's localised price (the buyer's own currency) once Play answers, before that a regional guess from the device locale. The shop, every buy card and the tip jar carry a small line: "Purchases are made through Google Play. Sorry, we can't refund or undo a purchase." Debug desktop builds simulate purchases; the web build explains that purchases are in the Android app.
-- **Ads (Android):** a banner at the bottom of every screen, with its space reserved before the ad loads so the layout never jumps; it loads a fresh ad when the player changes screens (at most every 30 s, per AdMob policy). Rewarded videos only when the player asks (a hint or a heart when out of coins, free coins, a level or chapter key, a pack trial). **No full-screen ads between levels.** Supporters see no banners.
+- **Ads (Android):** a banner at the bottom of every screen, with its space reserved before the ad loads so the layout never jumps; it loads a fresh ad when the player changes screens (at most every 30 s, per AdMob policy). Rewarded videos only when the player asks (an extra hint or heart, free coins, a level or chapter key, a pack trial). **No full-screen ads between levels.** Supporters see no banners. Complete disables all ads.
 - **Sharing:** after a clear, Share makes a 1080×1350 picture of the level's board (every twin glowing), the stars, the verdict, a link and a QR code, and opens the phone's share sheet; Save puts it in the gallery (Pictures › Mirrorlock); Copy link copies the message. Android uses a small plugin (`plugins_src/mirrorlock_share`, built by CI).
-- **Feel:** synced zips off the board with trails and sparks, a two-bell chime when twins leave together, bump + elastic spring-back + shake + red flash on a block, stones that crumble, locks that pop, a turning mirror that swings, haptics on every tap, and generated audio (no samples).
+- **Feel:** synced zips off the board with trails and sparks, a soft wooden pluck when pieces slide away, gentle electric-key music, bump + elastic spring-back + shake + red flash on a block, stones that crumble, locks that pop, a turning mirror that swings, haptics on every tap, and generated audio (no samples).
 - **Appearance:** Light is the default for the Original colours. Switch to Dark in Settings. Light uses a pastel board with tinted mirror halves.
-- **Settings:** Music and Sound volume sliders, Vibration, Screen shake, Appearance, colour theme and mirror style pickers, How to play (live demo boards for every idea), Shop, Awards, About, Credits, Ad privacy (when required), and Reset progress (tap once to arm, again to erase; hidden during a level; keeps settings, packs, keys and bought coins).
+- **Settings:** Music and Sound volume sliders, Vibration, Screen shake, Appearance, colour theme and mirror style pickers, How to play (live demo boards for every idea), Shop, About, Credits, Ad privacy (when required), and Reset progress (tap once to arm, again to erase; hidden during a level; keeps settings, packs, keys and bought coins).
 - **Saving:** everything is saved locally with atomic writes and a backup after every tap; half-played levels resume (with their Undo history).
 
 ### Controls
@@ -79,7 +81,7 @@ Made with Godot 4.7.2 (GDScript, Compatibility renderer, so it also runs on the 
 | `tests/levels_test.gd` | All 360 levels: ids, board shapes (even sides for standing/lying mirrors, square for diagonal/turning), no overlaps, groups that are lonely pieces or complete twin sets, solvable and played to the end through the real `PlayState` with no bumps, stored scores, not trivial, the chapter's idea matters, the difficulty curve and tiers, level 40 the peak; a full year of daily puzzles (valid, deterministic, every mirror kind, Sunday harder than Monday) and a pinned daily. |
 | `tests/logic_test.gd` | Mirroring for every axis (cells, directions, involutions), twin moves and bumps, head-on crashes (standing, lying, diagonal), the kaleidoscope, the turning mirror (pairs change, lonely moves, Undo turns it back), stones, locks, lonely pieces, the solver and hints, hearts/stars/extra hearts, save and restore of a half-played level, and the generator (solvable by construction for every axis, deterministic, locks). |
 | `tests/profile_test.tscn` | Coins, free hints, stars and star rewards, unlocks, keys, chapter keys, dailies and streaks, awards (once), video reward limits, simulated purchases, trials, reset keeping purchases, restart persistence, corrupt-save recovery, and every glyph the UI can show. |
-| `tests/ui_flow.tscn` | The real app end to end with the mock ad provider: banner space, chapters, 40-tile level grid, the first-play tutorial, a bump (2★), Again for 3★, Next, a locked level opened with a key, free/paid hints, out-of-coins video (watched and skipped), Undo, running out of hearts (+1 heart, Try again), Restart, the shop (coin bag, free coins video, style trial, themes, Supporter removes the banner), settings, the daily, an app restart, a chapter key, chapter cards, sharing, and Reset. |
+| `tests/ui_flow.tscn` | The real app end to end with the mock ad provider: banner space, chapters, 40-tile level grid, the first-play tutorial, a bump (2★), Again for 3★, Next, a locked level opened with a key, daily hints, rewarded hints (watched and skipped), unlimited Complete hints, Undo, running out of hearts (+1 heart, Try again), Restart, the shop (coin bag, free coins video, style trial, coin unlocks, themes, Supporter removes the banner), settings, the daily, an app restart, a chapter key, chapter cards, sharing, and Reset. |
 | Boot smoke | Runs the game for 300 frames and fails on any error, warning or leak. |
 
 Screenshots of every screen (needs a display; add `clean` to hide the test banner, `store` for the 1080×1920 Play screenshots):
@@ -134,9 +136,9 @@ Repository secrets:
 - **Stones crumble after successful moves.** The number on a stone shows how many moves it has left.
 - **Chapter 6 uses locks and keys** (not ice) because it adds real ordering, and its tutorial teaches "free the key first".
 - **Chapter 8 (turning mirror)** alternates standing and lying; a piece with no image in the current mirror moves alone, and pair colours follow the current mirror. It is the only chapter where a careless order can strand a piece, so Undo exists (it is harmless elsewhere).
-- **Hearts and stars:** 3 hearts; ★★★ no bumps, ★★ one, ★ more; a hint caps at ★★ (as in Single Shot). An extra heart costs 40 coins or a video, so coins have a second use besides hints.
-- **No interstitials:** the brief's ad policy (banner + rewarded on request + Supporters ad-free) is followed, like Single Shot, rather than Word Lantern's video every 5 levels.
-- **One-sided stones** appear throughout the campaign. They follow each chapter’s mirror, so a blocker can stop one twin’s partner or an entire four-piece group. Early stones crumble after one successful move. From level 11 onward, each chapter has multiple stones and a longer solution. Later puzzles add longer countdowns and use extra stones to narrow the safe move order.
+- **Hearts and stars:** 3 hearts; ★★★ no bumps, ★★ one, ★ more; a hint caps at ★★ (as in Single Shot). An extra heart costs 40 coins or a video, and twin styles cost 300 coins each.
+- **No interstitials:** the brief's ad policy (banner + rewarded on request + Complete ad-free) is followed, like Single Shot, rather than Word Lantern's video every 5 levels.
+- **One-sided stones** appear throughout the campaign. They follow each chapter’s mirror, so a blocker can stop one twin’s partner or an entire four-piece group. Early stones crumble after one successful move. From level 11 onward, each chapter has multiple stones and a longer solution. The campaign places more stones on active exit paths from level 10 onward. Staggered countdowns narrow the safe move order, while late boards can have up to 10 blockers or countdowns as long as 14 successful moves.
 - **Game art** (coin, key, chapter key, heart, star, lock, trophy, calendar, bag, theme, watch) is shared with Word Lantern (same author); the app icon, hint bulb, every in-game shape and the audio are new.
 
 ## Credits
@@ -154,6 +156,6 @@ Repository secrets:
 | [Godot AdMob Plugin](https://github.com/poingstudios/godot-admob-plugin) | Poing Studios | MIT, `addons/admob/LICENSE` |
 | [Godot Google Play Billing](https://github.com/godot-sdk-integrations/godot-google-play-billing) | Godot contributors | MIT, `addons/GodotGooglePlayBilling/LICENSE` |
 
-The game-dev agent skills used while building this are in `.claude/skills/`. They come from [GodotPrompter](https://github.com/jame581/GodotPrompter) (MIT), [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0) and [godot-skills](https://github.com/vl4dt/godot-skills) (MIT).
+Development resources used while building this include [GodotPrompter](https://github.com/jame581/GodotPrompter) (MIT), [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0) and [godot-skills](https://github.com/vl4dt/godot-skills) (MIT).
 
 Game design and development: **Ramlakhan Madheshiya** — https://theramlakhan.com

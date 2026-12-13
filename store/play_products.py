@@ -23,8 +23,8 @@ CURRENCY = "INR"
 
 # One-time packs (kept forever, restorable).
 PACKS = [
-    ("complete_pack", "Complete pack", "No ads, 6 free hints a day, all themes and mirror styles, 1,000 coins and 5 level keys.", 449),
-    ("supporter_pack", "Supporter pack", "No banner ads. No video ads between levels. Six free hints every day.", 249),
+    ("complete_pack", "Complete pack", "No ads, unlimited hints, all themes and mirror styles, 1,000 coins and 5 level keys.", 449),
+    ("supporter_pack", "Supporter pack", "No banner ads. No video ads between levels. 3 free hints daily. Watch a video for each extra hint.", 249),
     ("theme_pack", "Theme pack", "Eleven colour themes for the whole app, light and dark.", 49),
     ("style_pack", "Mirror styles", "Six new looks for the twin pieces.", 49),
 ]
@@ -52,7 +52,7 @@ def products():
     for pid, title, desc, price in PACKS:
         out.append({"id": pid, "title": title, "description": desc, "price": price, "kind": "pack"})
     for pid, coins, name, price in COINS:
-        out.append({"id": pid, "title": f"{coins:,} coins", "description": f"A {name.lower()} of {coins:,} coins for hints and hearts.", "price": price, "kind": "consumable"})
+        out.append({"id": pid, "title": f"{coins:,} coins", "description": f"A {name.lower()} of {coins:,} coins for twin styles and hearts.", "price": price, "kind": "consumable"})
     for n in range(1, CHAPTER_KEY_MAX + 1):
         out.append({
             "id": f"chapter_keys_{n}",

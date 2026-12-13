@@ -17,7 +17,6 @@ var _t: float = 0.0
 ## Driven frame by frame (e.g. for recording) instead of by the clock.
 var manual: bool = false
 var _done: bool = false
-var _zipped: bool = false
 
 
 func show_at(t: float) -> void:
@@ -40,10 +39,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if not _zipped and _t > 0.95:
-		_zipped = true
-		Audio.play("zip", 1.0, -6.0)
-		get_tree().create_timer(0.28).timeout.connect(func() -> void: Audio.play("chime", 1.0, -6.0))
 	if _t >= LENGTH:
 		_finish()
 	queue_redraw()

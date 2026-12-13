@@ -1,7 +1,7 @@
 class_name ProductCard
 extends Overlay
 ## One pack on a floating card: a live preview, what you get, the price, and for
-## the Theme and Mirror styles packs a one-hour trial from a short video.
+## the Theme and Mirror styles packs a 15-minute trial from a short video.
 
 var product: String = "supporter_pack"
 ## Show a "See the shop" link (when opened from outside the shop).
@@ -10,6 +10,7 @@ var _buy: Button
 var _status: Label
 var _trial: Button
 var _tick: float = 0.0
+var _watching: bool = false
 
 
 func _process(delta: float) -> void:
@@ -18,7 +19,15 @@ func _process(delta: float) -> void:
 		return
 	_tick = 0.25
 	var clock: String = Profile.trial_clock(product)
-	_trial.text = "On trial · %s left · choose one" % clock if not clock.is_empty() else "Try it free for 1 hour with a video"
+	_trial.visible = not Profile.bought(product)
+	var available: bool = Profile.can_start_trial(product)
+	_trial.disabled = _watching or (clock.is_empty() and not available)
+	if _watching:
+		_trial.text = "Playing video…"
+	elif not clock.is_empty():
+		_trial.text = "On trial · %s left · choose one" % clock
+	else:
+		_trial.text = "Watch a video · 15 min free" if available else "Daily trial already used"
 
 
 func build() -> void:
@@ -37,7 +46,10 @@ func build() -> void:
 	var perks: VBoxContainer = UIKit.vbox(12)
 	perks.name = "Benefits"
 	body.add_child(UIKit.panel(perks, Style.PANEL, Style.RADIUS, Vector2(24, 18)))
-	for perk: String in info["perks"]:
+	var benefits: Array = info["perks"].duplicate()
+	if bool(info.get("trial", false)):
+		benefits.append("One shared 15-minute trial per day after a video")
+	for perk: String in benefits:
 		var row: HBoxContainer = UIKit.hbox(14, BoxContainer.ALIGNMENT_BEGIN)
 		var dot: PanelContainer = UIKit.panel(UIKit.icon_rect("check", 22, Style.SUCCESS), Color(Style.SUCCESS, 0.16), 20, Vector2(9, 9))
 		row.add_child(dot)
@@ -62,23 +74,26 @@ func build() -> void:
 	body.add_child(_buy)
 	body.add_child(UIKit.refund_note())
 	if bool(info.get("trial", false)) and not Profile.bought(product):
-		_trial = UIKit.button("Try it free for 1 hour with a video", "soft", Style.AMBER, 84, 23, "art:watch")
+		_trial = UIKit.button("Watch a video · 15 min free", "soft", Style.AMBER, 84, 23, "art:watch")
 		_trial.name = "Trial"
 		_trial.pressed.connect(func() -> void:
 			if Profile.trial_left(product) > 0:
 				_open_picker()
 				return
+			if _watching or not Profile.can_start_trial(product):
+				return
 			if not AdManager.rewarded_ready():
 				_status.text = "No video available right now. Try again in a little while." if AdManager.provider != null else "Video trials are available in the Android app."
 				return
+			_watching = true
 			AdManager.show_rewarded(func(ok: bool) -> void:
 				if not is_inside_tree():
 					return
-				if ok:
-					Profile.start_trial(product)
+				_watching = false
+				if ok and Profile.start_trial(product):
 					Audio.play("unlock", 1.0, -3.0)
 					_open_picker()
-				else:
+				elif not ok:
 					_status.text = "The video was closed early, so the trial didn't start."
 			)
 		)

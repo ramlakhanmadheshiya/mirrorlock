@@ -45,7 +45,6 @@ func _ready() -> void:
 	tw.tween_property(card, "modulate:a", 1.0, 0.18)
 	card.scale = Vector2(0.92, 0.92)
 	tw.tween_property(card, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	Audio.play("open", 1.0, -10.0)
 
 
 func build() -> void:

@@ -10,8 +10,9 @@ func build() -> void:
 	body.add_theme_constant_override("separation", 14)
 	var top: HBoxContainer = UIKit.hbox(12, BoxContainer.ALIGNMENT_BEGIN)
 	top.custom_minimum_size.y = 92
-	var shop: Button = UIKit.icon_button("art:bag", Style.TOP_BUTTON)
+	var shop: Button = UIKit.icon_button("shopping-bag", Style.TOP_BUTTON, Style.ACTION, Color.WHITE)
 	shop.name = "Shop"
+	shop.tooltip_text = "Shop"
 	shop.pressed.connect(func() -> void: app.go("shop"))
 	top.add_child(shop)
 	var fill: Control = Control.new()

@@ -154,13 +154,13 @@ func _load_rewarded() -> void:
 	_rewarded_loader.load(REWARDED_ID, AdRequest.new(), cb)
 
 
-## The reward is granted after the ad closes if it was earned — or if the ad
-## failed to show, so a broken ad never leaves the player empty-handed.
+## Grant the reward after the player earns it and the ad closes.
 func _rewarded_done(failed: bool) -> void:
 	if _rewarded != null:
 		_rewarded.destroy()
 	_rewarded = null
 	_load_rewarded()
-	if _on_rewarded.is_valid():
-		_on_rewarded.call(_earned or failed)
+	var callback: Callable = _on_rewarded
 	_on_rewarded = Callable()
+	if callback.is_valid():
+		callback.call(_earned and not failed)

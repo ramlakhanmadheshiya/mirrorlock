@@ -9,7 +9,7 @@ var _video: Button
 func build() -> void:
 	name = "CoinsShop"
 	add_title("Coins")
-	body.add_child(UIKit.para("Coins pay for hints once the free ones are used, and for an extra heart. You also earn them from levels, stars, chapters, the Daily Mirror and achievements.", Style.SIZE_SMALL))
+	body.add_child(UIKit.para("Use coins to unlock twin styles or get an extra heart. You also earn them from levels, stars, chapters, the Daily Mirror and achievements.", Style.SIZE_SMALL))
 	var list: VBoxContainer = UIKit.vbox(12)
 	list.name = "CoinPacks"
 	body.add_child(list)
@@ -18,6 +18,7 @@ func build() -> void:
 	_video = UIKit.button("", "soft", Style.AMBER, 84, 23, "art:watch")
 	_video.name = "FreeCoins"
 	_video.pressed.connect(_watch)
+	_video.visible = not Profile.bought("complete_pack")
 	body.add_child(_video)
 	_status = UIKit.para("", Style.SIZE_SMALL, Style.MUTED)
 	_status.name = "Status"

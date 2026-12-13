@@ -2,7 +2,7 @@ extends Node
 ## End-to-end flow through the real app with a throwaway save, the simulated
 ## store and the mock ad provider: home, chapters, levels, the first-play
 ## tutorial, a level with a bump (2★), Again for 3★, Next, a locked level and a
-## key, hints (free, paid, by video), Undo, running out of hearts, Restart, the
+## key, hints (free, rewarded, unlimited with Complete), Undo, running out of hearts, Restart, the
 ## shop, settings, the daily, chapter cards, sharing, the banner's reserved
 ## space, and an app restart.
 ##
@@ -233,21 +233,17 @@ func _hints_and_ads() -> void:
 		_press(play, "Hint")
 	await _wait(0.1)
 	t.eq(Profile.free_hints_left(), 0, "the free hints are used up")
-	_press(play, "Hint")
-	await _wait(0.1)
-	t.eq(Profile.coins(), coins0 - Economy.HINT_COST, "the next hint costs coins")
-	# Out of coins: the game offers a video for the hint.
-	Save.data["coins"] = 5
+	t.eq(play._hint_badge.text, "AD", "the badge shows that the next hint needs a video")
 	var hints: int = play.state.hints_used
 	_press(play, "Hint")
 	await _wait(0.5)
 	var card: Overlay = app.top_overlay()
-	t.ok(card is MessageCard and card.name == "OutOfCoins", "out of coins: a video is offered")
+	t.ok(card is MessageCard and card.name == "OutOfHints", "after three hints, a video is offered even with coins")
 	t.eq(play.state.hints_used, hints, "no hint before the video")
 	_press(card, "Watchavideo")
 	await _wait(0.5)
 	t.eq(play.state.hints_used, hints + 1, "after the video, the hint is given")
-	t.eq(Profile.coins(), 5, "and no coins are taken")
+	t.eq(Profile.coins(), coins0, "no coins are taken")
 	mock.earn = false
 	_press(play, "Hint")
 	await _wait(0.4)
@@ -255,6 +251,13 @@ func _hints_and_ads() -> void:
 	await _wait(0.5)
 	t.eq(play.state.hints_used, hints + 1, "a skipped video gives no hint")
 	mock.earn = true
+	Profile.set_owned("complete_pack", true)
+	for i: int in 5:
+		_press(play, "Hint")
+		t.eq(app.top_overlay(), null, "Complete grants a hint without an ad overlay")
+	t.eq(play.state.hints_used, hints + 6, "Complete grants all additional hints")
+	t.ok(not AdManager.rewarded_ready(), "Complete disables rewarded ads")
+	Profile.set_owned("complete_pack", false)
 	Save.data["coins"] = 500
 
 
@@ -338,6 +341,15 @@ func _shop() -> void:
 	t.eq(app.screen_name, "shop", "the shop opens")
 	for id: String in Store.PRODUCTS:
 		t.ok(_find(app.screen, "Product_" + id) != null, "the shop lists %s" % id)
+	var scroll: TouchScroll = _find(app.screen, "Scroll") as TouchScroll
+	var product_row: Button = _find(app.screen, "Product_complete_pack") as Button
+	var inactive_style: StyleBox = product_row.get_theme_stylebox("disabled")
+	scroll._mute_buttons()
+	t.ok(product_row.disabled, "a shop drag suppresses button activation")
+	t.eq(product_row.get_theme_stylebox("disabled"), product_row.get_theme_stylebox("normal"), "a shop drag preserves the row colour")
+	scroll._unmute()
+	t.ok(not product_row.disabled, "shop buttons work again at release")
+	t.eq(product_row.get_theme_stylebox("disabled"), inactive_style, "the normal disabled styling is restored")
 	_press(app.screen, "Product_coins")
 	await _wait(0.5)
 	var coin_card: Overlay = app.top_overlay()
@@ -357,6 +369,11 @@ func _shop() -> void:
 	var card: Overlay = app.top_overlay()
 	t.ok(card is ProductCard, "a pack opens its card")
 	t.ok(_find(card, "RefundNote") != null, "the pack card shows the no-refunds line")
+	mock.earn = false
+	_press(card, "Trial")
+	await _wait(0.6)
+	t.ok(Profile.can_start_trial("style_pack"), "a skipped video does not consume the trial")
+	mock.earn = true
 	_press(card, "Trial")
 	await _wait(0.6)
 	t.ok(Profile.owns("style_pack") and not Profile.bought("style_pack"), "the video starts a trial")
@@ -367,6 +384,17 @@ func _shop() -> void:
 	t.eq(Look.pair_color(0), Color(Look.STYLES["prism"]["colors"][0]), "the twins take the style's colours")
 	app.close_overlays()
 	await _wait(0.2)
+	Save.data["trials"]["style_pack"] = 1
+	app.repaint_and_reopen("styles")
+	await _wait(0.7)
+	var style_coins: int = Profile.coins()
+	_press(app.top_overlay(), "Pick_candy")
+	await _wait(0.4)
+	_press(app.top_overlay(), "Unlockwithcoins")
+	await _wait(0.8)
+	t.eq(Look.style_id(), "candy", "a coin purchase equips the twin style")
+	t.eq(Profile.coins(), style_coins - Economy.TWIN_STYLE_COST, "coins buy the twin style")
+	app.close_overlays()
 	Save.data["owned"]["theme_pack"] = true
 	Profile.set_setting("theme", "ocean")
 	app.repaint_and_reopen("themes")

@@ -1,27 +1,30 @@
 class_name PickerCard
 extends Overlay
-## Pick a colour theme or a mirror style. Locked ones open their pack's card
-## (buy, or try it free for an hour with a video).
+## Pick a colour or twin style. Packs have video trials and styles can be bought individually.
 
 ## "themes" or "styles".
 var mode: String = "themes"
 var _clock: Label
 var _product: String = ""
+var _trial_active: bool = false
 
 
 func _process(_delta: float) -> void:
 	if _clock != null:
 		var c: String = Profile.trial_clock(_product)
 		_clock.text = "On trial · %s left" % c if not c.is_empty() else "Trial over"
+		if _trial_active and c.is_empty():
+			_trial_active = false
+			app.repaint_and_reopen.call_deferred(mode)
 
 
 func build() -> void:
 	name = "Picker"
 	add_title("Colours" if mode == "themes" else "Mirror styles")
 	_product = "theme_pack" if mode == "themes" else "style_pack"
-	var owned: bool = Profile.owns(_product)
 	var current: String = Look.theme_id() if mode == "themes" else Look.style_id()
 	if Profile.trial_left(_product) > 0 and not Profile.bought(_product):
+		_trial_active = true
 		_clock = UIKit.label("", Style.SIZE_SMALL, Style.AMBER, 600)
 		_clock.name = "TrialClock"
 		body.add_child(_clock)
@@ -32,29 +35,65 @@ func build() -> void:
 	body.add_child(grid)
 	var ids: Array = Look.theme_ids() if mode == "themes" else Look.style_ids()
 	for id: String in ids:
-		var free: bool = id == "chapters" or id == "neon"
-		var locked: bool = not free and not owned
+		var locked: bool = not _can_pick(id)
 		var tile: Button = _tile(id, id == current, locked)
 		tile.pressed.connect(func() -> void:
-			if locked:
-				var o: ProductCard = ProductCard.new()
-				o.product = _product
-				open_child(o)
-				return
-			Profile.set_setting("theme" if mode == "themes" else "style", id)
-			Audio.play("click", 1.2, -4.0)
-			app.repaint_and_reopen(mode)
+			if _can_pick(id):
+				_select(id)
+			elif mode == "styles":
+				_offer_style(id)
+			else:
+				_open_pack()
 		)
 		grid.add_child(tile)
 	if not Profile.bought(_product):
 		var get_btn: Button = UIKit.button("Get the %s" % Store.display_name(_product), "ghost", Style.AMBER, 80, 24)
 		get_btn.name = "GetPack"
-		get_btn.pressed.connect(func() -> void:
-			var o: ProductCard = ProductCard.new()
-			o.product = _product
-			open_child(o)
-		)
+		get_btn.pressed.connect(_open_pack)
 		body.add_child(get_btn)
+
+
+func _can_pick(id: String) -> bool:
+	return Profile.owns_style(id) if mode == "styles" else (id == "chapters" or Profile.owns(_product))
+
+
+func _select(id: String) -> void:
+	Profile.set_setting("theme" if mode == "themes" else "style", id)
+	app.repaint_and_reopen(mode)
+
+
+func _open_pack() -> void:
+	var o: ProductCard = ProductCard.new()
+	o.product = _product
+	open_child(o)
+
+
+func _offer_style(id: String) -> void:
+	var o: MessageCard = MessageCard.new()
+	o.name = "BuyTwinStyle"
+	o.title_text = "Unlock %s" % Look.style_name(id)
+	o.icon_name = "coin"
+	o.message = "Keep this twin style for %d coins. Balance %d coins." % [Economy.TWIN_STYLE_COST, Profile.coins()]
+	if Profile.coins() >= Economy.TWIN_STYLE_COST:
+		o.buttons.append(["Unlock with coins", "primary", func() -> void:
+			if Profile.buy_style(id):
+				_select(id)
+			else:
+				o.close()
+		])
+	else:
+		o.buttons.append(["Get coins", "soft", func() -> void:
+			var coins: CoinsCard = CoinsCard.new()
+			coins.closed.connect(o.close)
+			o.open_child(coins)
+		])
+	o.buttons.append(["See styles pack", "soft", func() -> void:
+		var pack: ProductCard = ProductCard.new()
+		pack.product = _product
+		o.open_child(pack)
+	])
+	o.buttons.append(["Cancel", "ghost", func() -> void: o.close()])
+	open_child(o)
 
 
 func _tile(id: String, selected: bool, locked: bool) -> Button:
@@ -80,7 +119,12 @@ func _tile(id: String, selected: bool, locked: bool) -> Button:
 	n.offset_top = -46
 	n.offset_bottom = -10
 	b.add_child(n)
-	if locked:
+	if locked and mode == "styles":
+		var price: Label = UIKit.label("%d coins" % Economy.TWIN_STYLE_COST, 16, Style.INK, 700)
+		price.add_theme_stylebox_override("normal", UIKit.box(Style.SURFACE, 10, Style.CARD_EDGE, 1, Vector2(8, 3)))
+		price.position = Vector2(12, 10)
+		b.add_child(price)
+	elif locked:
 		var lock: TextureRect = UIKit.icon_rect("lock", 22, Color(Style.INK, 0.5))
 		lock.position = Vector2(14, 12)
 		b.add_child(lock)

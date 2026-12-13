@@ -5,7 +5,7 @@ extends Node
 
 signal saved
 
-const VERSION: int = 1
+const VERSION: int = 3
 const DEFAULT_PATH: String = "user://mirrorlock_save.json"
 
 var path: String = DEFAULT_PATH
@@ -39,6 +39,8 @@ static func defaults() -> Dictionary:
 		"coins_bought": 0,
 		"owned": {},
 		"trials": {},
+		"trial_day": "",
+		"coin_styles": {},
 		"tips": 0,
 		"video": {"day": "", "coins": 0, "keys": 0, "chapter_keys": 0},
 		"hints": {"day": "", "used": 0},
@@ -63,6 +65,15 @@ func load_data() -> void:
 	data = _merge(defaults(), d)
 	if data["settings"]["appearance"] not in ["light", "dark"]:
 		data["settings"]["appearance"] = "light"
+	var previous_version: int = int(d.get("version", 0))
+	if previous_version < 2:
+		# These two layouts changed. Cleared levels and stars still carry over.
+		data["progress"].erase("slant-07")
+		data["progress"].erase("kaleido-12")
+	if previous_version < 3:
+		# Piece indices changed on these boards. Keep completed levels and stars.
+		for id: String in ["kaleido-12", "kaleido-13", "turn-09"]:
+			data["progress"].erase(id)
 	data["version"] = VERSION
 
 
@@ -121,7 +132,7 @@ func flush() -> void:
 ## settings and everything paid for: packs, trials, keys and bought coins.
 func reset() -> void:
 	var keep: Dictionary = {}
-	for k: String in ["settings", "owned", "trials", "tips", "keys", "chapter_keys", "chapters_opened", "coins_bought"]:
+	for k: String in ["settings", "owned", "trials", "trial_day", "coin_styles", "hints", "tips", "keys", "chapter_keys", "chapters_opened", "coins_bought"]:
 		keep[k] = data.get(k)
 	data = defaults()
 	for k: String in keep:

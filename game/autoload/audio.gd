@@ -5,7 +5,7 @@ extends Node
 const SFX_DIR: String = "res://assets/audio/sfx/"
 const MUSIC_DIR: String = "res://assets/audio/music/"
 const POOL_SIZE: int = 8
-const MUSIC_DB: float = -9.0
+const MUSIC_DB: float = -16.0
 
 var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []

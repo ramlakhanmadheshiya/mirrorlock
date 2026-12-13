@@ -8,10 +8,10 @@ creates all of them (see `store/PLAY_CONSOLE.md`).
 
 | Product id | Type | What it gives | Price |
 |---|---|---|---|
-| `complete_pack` | One-time (non-consumable) | Everything: no banner ads, 6 free hints a day, all themes and mirror styles, plus 1,000 coins and 5 level keys (granted once) | ₹449 / $5.99 |
-| `supporter_pack` | One-time | No banner ads. No video ads between levels. Six free hints a day instead of 3. | ₹249 / $2.99 |
-| `theme_pack` | One-time | 11 colour themes (1-hour trial from a video) | ₹49 / $1.99 |
-| `style_pack` | One-time | 6 mirror styles for the twin pieces (1-hour trial from a video) | ₹49 / $1.99 |
+| `complete_pack` | One-time (non-consumable) | Everything: ad-free play, unlimited hints, all themes and mirror styles, plus 1,000 coins and 5 level keys (granted once) | ₹449 / $5.99 |
+| `supporter_pack` | One-time | No banner ads. No video ads between levels. Three free hints per day, then watch one video per extra hint. | ₹249 / $2.99 |
+| `theme_pack` | One-time | 11 colour themes (15-minute video trial) | ₹49 / $1.99 |
+| `style_pack` | One-time | 6 mirror styles for the twin pieces (15-minute video trial or 300 coins per style) | ₹49 / $1.99 |
 | `coins_100` | Consumable | 100 coins | ₹29 / $0.49 |
 | `coins_250` | Consumable | 250 coins | ₹69 / $0.89 |
 | `coins_300` | Consumable | 300 coins | ₹79 / $0.99 |
@@ -30,8 +30,7 @@ creates all of them (see `store/PLAY_CONSOLE.md`).
 again. One-time packs are acknowledged and restored on every launch and from
 **Restore purchases**.
 
-Coins buy hints (30 coins, once the 3 free ones each day are used) and an extra heart
-after running out (40 coins).
+Coins buy permanent twin styles (300 coins each) and an extra heart (40 coins).
 
 ## Tip ids (190)
 
@@ -48,5 +47,5 @@ units are used): `ADMOB_APP_ID`, `ADMOB_BANNER_ID` (anchored adaptive banner) an
 except for Supporters, with their space reserved so the layout never jumps; they load
 a fresh ad when the player changes screens, at most once every 30 seconds. Rewarded
 videos only play when the player asks (a hint or a heart when out of coins, free coins,
-a free level or chapter key, or a 1-hour pack trial). There are no full-screen ads
+a free level or chapter key, or one shared 15-minute trial per day across colours and twin styles). There are no full-screen ads
 between levels.

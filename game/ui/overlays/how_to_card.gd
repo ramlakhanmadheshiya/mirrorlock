@@ -26,7 +26,7 @@ const PAGES: Dictionary = {
 	},
 	"hints": {
 		"title": "Hints and Undo",
-		"text": "Stuck? A hint lights up a safe pair. You get %d free hints a day; after that a hint costs %d coins, or watch a short video. Undo takes back your last move (it doesn't give back hearts)." % [Economy.FREE_HINTS, Economy.HINT_COST],
+		"text": "A violet outline shows which pieces can leave safely. You get 3 free hints a day. Watch a video for each extra hint, or get unlimited ad-free hints with Complete. Undo takes back your last move.",
 		"level": REFLECT, "taps": [],
 	},
 	"horizon": {

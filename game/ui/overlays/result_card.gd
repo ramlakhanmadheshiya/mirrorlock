@@ -65,7 +65,7 @@ func build() -> void:
 	var next_text: String = "Home"
 	if not daily:
 		next_text = "Next level" if play.level_n < Catalog.levels_per_chapter else "Next chapter"
-	var next: Button = UIKit.button(next_text, "primary", acc, 100, 34, "arrow-right")
+	var next: Button = UIKit.button(next_text, "primary", Style.ACTION, 100, 34, "arrow-right")
 	next.name = "Next"
 	next.pressed.connect(func() -> void: _leave(Callable(play, "go_next")))
 	body.add_child(next)

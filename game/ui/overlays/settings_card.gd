@@ -50,7 +50,6 @@ func build() -> void:
 		["Shop", "ShopButton", "shopping-bag", func() -> void:
 			close()
 			app.go("shop")],
-		["Awards", "Achievements", "trophy", func() -> void: open_child(AchievementsCard.new())],
 		["About", "About", "info", func() -> void: open_child(AboutCard.new())],
 		["Credits", "Credits", "users", func() -> void: open_child(CreditsCard.new())],
 	]
@@ -82,7 +81,7 @@ func build() -> void:
 	var version: String = str(ProjectSettings.get_setting("application/config/version", "1.0.0"))
 	body.add_child(UIKit.caption("Mirrorlock %s · made with Godot" % version, Style.MUTED, 16))
 	if _confirm_reset == false and app.screen != null and not app.screen.in_game():
-		body.add_child(UIKit.para("Reset keeps your settings, packs, keys and bought coins.", Style.SIZE_CAPTION))
+		body.add_child(UIKit.para("Reset keeps your settings, packs, twin styles, keys and unspent bought coins.", Style.SIZE_CAPTION))
 
 
 ## A card showing the current colour theme or mirror style; opens its picker.

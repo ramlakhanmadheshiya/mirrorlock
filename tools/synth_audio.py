@@ -153,34 +153,23 @@ def write(path, x, sr):
 def sfx_tap():
     sr = SFX_SR
     x = buf(0.18, sr)
-    add_pluck(x, sr, 0, mtof(84), 0.18, 0.8)
+    add_pluck(x, sr, 0, mtof(70), 0.18, 0.8)
     return fade_edges(x, sr)
 
 
 def sfx_click():
     sr = SFX_SR
     x = buf(0.06, sr)
-    add_pluck(x, sr, 0, mtof(91), 0.06, 0.5)
+    add_pluck(x, sr, 0, mtof(73), 0.06, 0.5)
     return fade_edges(x, sr)
 
 
 def sfx_zip():
-    """A quick rising whoosh: the twins sliding off the board."""
+    """A short wooden pluck for a pair leaving the board."""
     sr = SFX_SR
-    x = buf(0.42, sr)
-    n = int(0.34 * sr)
-    phase = 0.0
-    rnd = random.Random(31)
-    y = 0.0
-    for i in range(n):
-        t = i / sr
-        p = t / 0.34
-        f = 520 + 1900 * p ** 1.6
-        phase += TAU * f / sr
-        e = math.sin(math.pi * min(1.0, p)) ** 1.5
-        y += 0.35 * (rnd.uniform(-1, 1) - y)
-        x[i] += e * (0.22 * math.sin(phase) + 0.10 * math.sin(2 * phase) + 0.45 * y * p)
-    return fade_edges(reverb(x, sr, 0.2), sr)
+    x = buf(0.19, sr)
+    add_pluck(x, sr, 0, mtof(67), 0.16, 0.7)
+    return fade_edges(x, sr, fout=0.05)
 
 
 def sfx_chime():
@@ -222,20 +211,13 @@ def sfx_heart():
 
 
 def sfx_crumble():
-    """A stone breaking up: gritty noise bursts, low and short."""
+    """Two little clay chips, followed by a soft settling tap."""
     sr = SFX_SR
-    x = buf(0.6, sr)
-    rnd = random.Random(19)
-    for b in range(7):
-        s0 = int((0.02 + b * 0.055 + rnd.uniform(0, 0.02)) * sr)
-        y = 0.0
-        for i in range(int(0.09 * sr)):
-            if s0 + i >= len(x):
-                break
-            t = i / sr
-            y += 0.18 * (rnd.uniform(-1, 1) - y)
-            x[s0 + i] += (0.7 - b * 0.07) * math.exp(-t * 45) * y
-    return fade_edges(reverb(x, sr, 0.15), sr)
+    x = buf(0.23, sr)
+    add_pluck(x, sr, 0.0, 310, 0.13, 0.48)
+    add_pluck(x, sr, 0.037, 420, 0.12, 0.24)
+    add_pluck(x, sr, 0.085, 245, 0.12, 0.12)
+    return fade_edges(x, sr, fout=0.05)
 
 
 def sfx_hint():
@@ -299,47 +281,27 @@ def sfx_unlock():
     return fade_edges(reverb(x, sr, 0.35), sr)
 
 
-def sfx_open():
-    """Soft rising whoosh used when a card opens."""
-    sr = SFX_SR
-    x = buf(0.35, sr)
-    add_noise_swell(x, sr, 0, 0.3, 0.35, 17, 0.03, 0.2)
-    return fade_edges(x, sr)
-
-
 # ----------------------------------------------------------------------------- Music
 
-def loop_track(seconds, tail, seed, bpm, chords, melody_density, melody_oct, pad_amp, bell_amp):
+def loop_track(bpm, chords, phrases, lead_amp):
+    """Eight bars of soft electric keys and warm sustained chords."""
     sr = MUSIC_SR
-    total = seconds + tail
-    x = buf(total, sr)
-    rnd = random.Random(seed)
     beat = 60.0 / bpm
-    bars = len(chords)
-    bar_len = seconds / bars
-    scale = [0, 2, 5, 7, 10]  # suspended pentatonic
-    for b, (root, quality) in enumerate(chords):
-        t0 = b * bar_len
-        third = 4 if quality == "maj" else 3
-        tones = [root, root + 7, root + 12 + third, root + 14, root + 19]
-        add_pad(x, sr, t0, [mtof(m) for m in tones], bar_len + 1.6, pad_amp, attack=1.4, release=1.6)
-        add_bell(x, sr, t0, mtof(root - 12), 2.5, bell_amp * 0.5, decay=1.2, partials=((1, 1.0), (2, 0.2)))
-        steps = int(round(bar_len / (beat / 2)))
-        prev = rnd.choice(scale)
-        for s in range(steps):
-            if rnd.random() > melody_density:
-                continue
-            idx = scale.index(prev) + rnd.choice((-1, 0, 1, 1, 2, -2))
-            idx = max(0, min(len(scale) * 2 - 1, idx))
-            prev = scale[idx % len(scale)]
-            note = 12 * melody_oct + root % 12 + (12 if idx >= len(scale) else 0) + scale[idx % len(scale)]
-            add_bell(x, sr, t0 + s * beat / 2, mtof(note), 1.6, bell_amp * rnd.uniform(0.7, 1.0), decay=0.6)
-    x = reverb(x, sr, 0.35, 0.86)
-    n = int(seconds * sr)
-    y = x[:n]
-    for i in range(len(x) - n):
-        y[i % n] += x[n + i]
-    return normalize(y, 0.6)
+    seconds = len(chords) * beat * 4
+    x = buf(seconds + 5, sr)
+    partials = ((1, 1.0), (2, 0.16), (3, 0.04))
+    for bar, (chord, phrase) in enumerate(zip(chords, phrases)):
+        start = bar * beat * 4
+        add_pad(x, sr, start, [mtof(note) for note in chord], beat * 5, 0.14, attack=beat, release=beat * 1.5)
+        add_bell(x, sr, start, mtof(chord[0] - 12), beat * 3.5, 0.13, decay=0.95, partials=partials)
+        for off, note in phrase:
+            add_bell(x, sr, start + off * beat, mtof(note), 2.7, lead_amp, decay=0.78, partials=partials)
+    x = reverb(x, sr, 0.2, 0.78)
+    end = int(seconds * sr)
+    y = x[:end]
+    for i, sample in enumerate(x[end:]):
+        y[i] += sample
+    return normalize(y, 0.54)
 
 
 def main():
@@ -347,7 +309,7 @@ def main():
         "tap": sfx_tap, "click": sfx_click, "zip": sfx_zip, "chime": sfx_chime, "bump": sfx_bump,
         "heart": sfx_heart, "crumble": sfx_crumble, "hint": sfx_hint, "undo": sfx_undo,
         "complete": sfx_complete, "fail": sfx_fail, "coin": sfx_coin, "unlock": sfx_unlock,
-        "open": sfx_open, "error": sfx_heart,
+        "error": sfx_heart,
     }
     for name, fn in sfx.items():
         dry = fn()
@@ -357,10 +319,18 @@ def main():
             reflected = dry[i - reflection] if i >= reflection else 0.0
             voice[i] = sample * 0.84 + reflected * 0.16
         write(os.path.join(SFX_DIR, name + ".wav"), normalize(fade_edges(voice, SFX_SR), 0.72), SFX_SR)
-    # Airy, suspended chords in the menu, with a lower and sparser puzzle loop.
-    menu = loop_track(32.0, 4.0, 61, 75, [(50, "min"), (53, "maj"), (48, "maj"), (55, "min")] * 2, 0.43, 5, 0.5, 0.23)
+    menu = loop_track(82,
+        [(48, 55, 59, 64), (45, 52, 55, 60), (41, 53, 57, 64), (43, 55, 60, 62)] * 2,
+        [[(0.5, 67), (2, 72), (3.25, 74)], [(1, 76), (2.75, 72)],
+         [(0.5, 69), (2, 67), (3.25, 64)], [(1, 62)],
+         [(0.5, 67), (2, 72), (3.25, 76)], [(1, 74), (2.75, 72)],
+         [(0.5, 69), (2, 67), (3, 64)], [(1.5, 62), (3, 67)]], 0.29)
     write(os.path.join(MUSIC_DIR, "menu.wav"), menu, MUSIC_SR)
-    play = loop_track(40.0, 4.0, 83, 72, [(45, "min"), (48, "maj"), (43, "maj"), (50, "min"), (45, "min"), (53, "maj"), (48, "maj"), (43, "maj")], 0.28, 5, 0.42, 0.2)
+    play = loop_track(64,
+        [(50, 57, 60, 64), (53, 60, 64, 69), (48, 55, 59, 62), (43, 55, 60, 62),
+         (50, 57, 60, 64), (45, 55, 60, 64), (53, 60, 64, 67), (43, 55, 60, 62)],
+        [[(1, 69)], [(0.5, 72), (2.5, 67)], [(2, 64)], [],
+         [(1, 65), (3, 69)], [(1, 72)], [(0.5, 67), (2.5, 64)], [(2, 62)]], 0.20)
     write(os.path.join(MUSIC_DIR, "play.wav"), play, MUSIC_SR)
 
 

@@ -129,12 +129,12 @@ func _build_ui() -> void:
 	bar.name = "Bar"
 	bar.custom_minimum_size.y = 104
 	bar.add_child(_action("layout-grid", "LEVELS" if daily_key.is_empty() else "HOME", "LevelsButton", func() -> void: app.back()))
-	var hint: VBoxContainer = _action("art:hint", "HINT", "Hint", use_hint)
+	var hint: VBoxContainer = _action("lightbulb", "HINT", "Hint", use_hint)
 	_hint_btn = hint.get_child(0)
-	_hint_badge = UIKit.label("", 17, Style.PAPER_INK, 800)
+	_hint_badge = UIKit.label("", 17, Style.HINT_INK, 800)
 	_hint_badge.name = "Badge"
-	_hint_badge.add_theme_stylebox_override("normal", UIKit.box(Style.GOLD, 14, Color.TRANSPARENT, 0, Vector2(8, 1)))
-	_hint_badge.position = Vector2(52, -4)
+	_hint_badge.add_theme_stylebox_override("normal", UIKit.box(Style.HINT_PALE, 14, Color.TRANSPARENT, 0, Vector2(8, 1)))
+	_hint_badge.position = Vector2(48, -4)
 	_hint_btn.add_child(_hint_badge)
 	bar.add_child(hint)
 	var undo: VBoxContainer = _action("undo-2", "UNDO", "Undo", do_undo)
@@ -147,8 +147,8 @@ func _build_ui() -> void:
 func _action(icon_name: String, caption: String, node_name: String, cb: Callable) -> VBoxContainer:
 	var box: VBoxContainer = UIKit.vbox(5)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var fill: Color = Style.SURFACE.lerp(accent(), 0.19) if node_name == "Hint" else Style.SURFACE
-	var b: Button = UIKit.icon_button(icon_name, 76, fill)
+	var is_hint: bool = node_name == "Hint"
+	var b: Button = UIKit.icon_button(icon_name, 76, Style.HINT_INK if is_hint else Style.SURFACE, Color.WHITE if is_hint else Style.INK)
 	b.name = node_name
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(cb)
@@ -168,7 +168,7 @@ func _refresh() -> void:
 	_hud.accent = accent()
 	_hud.set_state(state.hearts_left(), PlayState.HEARTS + state.extra_hearts, state.stars(), state.pieces_left())
 	var free: int = Profile.free_hints_left()
-	_hint_badge.text = ("FREE %d" % free) if free > 0 else str(Economy.HINT_COST)
+	_hint_badge.text = "∞" if Profile.bought("complete_pack") else ("FREE %d" % free if free > 0 else "AD")
 	_hint_badge.reset_size()
 	_hint_btn.disabled = _done
 	_undo_btn.disabled = _done or not state.can_undo()
@@ -185,9 +185,7 @@ func _on_tapped(i: int) -> void:
 	var group: Array[int] = r["group"]
 	if bool(r["ok"]):
 		board.play_exit(group)
-		Audio.play("zip", 1.0 + 0.05 * randf() - 0.06 * float(group.size() - 1), -2.0)
-		if group.size() >= 2:
-			get_tree().create_timer(0.16).timeout.connect(func() -> void: Audio.play("chime", [1.0, 1.122, 1.26, 1.335, 1.498][posmod(state.moves, 5)], -3.0))
+		Audio.play("zip", [1.0, 1.06, 1.12, 1.19][posmod(state.moves, 4)], -8.0)
 		Haptics.success()
 		Profile.record_move(group.size())
 		if state.is_complete():
@@ -203,8 +201,7 @@ func _on_tapped(i: int) -> void:
 				hide_message()
 	else:
 		board.play_bump(group, float(r["travel"]), r["obstacles"])
-		Audio.play("bump", 1.0, -1.0)
-		get_tree().create_timer(0.12).timeout.connect(func() -> void: Audio.play("heart", 1.0, -4.0))
+		Audio.play("bump", 1.0, -9.0)
 		Haptics.error()
 		Profile.record_bump()
 		var reason: String = str(r["reason"])
@@ -243,19 +240,18 @@ func hide_message() -> void:
 
 # --- Hints and undo ------------------------------------------------------------
 
-## A hint lights up the next safe group. Free hints first (3 a day), then
-## coins; with too few coins the player is offered a video. Nothing is charged
-## when there is nothing to show.
+## A hint lights up the next safe group. After the daily allowance,
+## each extra hint requires a completed rewarded video.
 func use_hint() -> void:
 	if _done:
 		return
 	if state.hint_piece() < 0:
 		show_message("No safe move from here: Undo or Restart", 2.4, Style.AMBER)
 		return
-	if Profile.use_free_hint() or Profile.spend(Economy.HINT_COST):
+	if Profile.use_free_hint():
 		_give_hint()
 	else:
-		_out_of_coins()
+		_offer_hint_video()
 
 
 func _give_hint() -> void:
@@ -263,44 +259,37 @@ func _give_hint() -> void:
 	if i < 0:
 		return
 	Profile.record_hint()
-	Audio.play("hint")
+	Audio.play("hint", 1.0, -7.0)
 	board.show_hint(i)
-	show_message("Tap the glowing piece", 2.0, Style.GOLD)
+	show_message("Tap a piece outlined in violet", 2.6)
 	Profile.store_progress(level.id, state)
 	_refresh()
 
 
-## Not enough coins: watch a video for this hint, get coins, or carry on.
-## Where no video can be shown at all (e.g. the web), the hint is free.
-func _out_of_coins() -> void:
+func _offer_hint_video() -> void:
 	if AdManager.provider == null:
-		show_message("Here's a free hint", 1.8, Style.GOLD)
-		_give_hint()
+		show_message("Video unavailable. Free hints reset at midnight.", 3.0)
 		return
 	var o: MessageCard = MessageCard.new()
-	o.name = "OutOfCoins"
+	o.name = "OutOfHints"
 	o.title_text = "Out of free hints"
-	o.icon_name = "coin"
-	o.icon_color = Style.GOLD
-	o.message = "Free hints come back at midnight. A hint costs %d coins and you have %d.\nWatch a short video to get this one free?" % [Economy.HINT_COST, Profile.coins()]
+	o.icon_name = "lightbulb"
+	o.icon_color = Style.ACTION
+	o.message = "You’ve used today’s 3 free hints. Watch a short video for one more. Free hints reset at midnight."
 	o.buttons = [
 		["Watch a video", "primary", func() -> void:
 			o.close()
 			if not AdManager.rewarded_ready():
-				show_message("No video available right now", 2.4, Style.MUTED)
+				show_message("No video available right now", 2.4)
 				return
 			AdManager.show_rewarded(func(ok: bool) -> void:
-				if not is_inside_tree():
+				if not is_inside_tree() or _done:
 					return
 				if ok:
-					Audio.play("unlock", 1.2, -4.0)
 					_give_hint()
 				else:
-					show_message("Video closed early: no hint this time", 2.4, Style.MUTED)
+					show_message("Finish the video to earn a hint", 2.4)
 			)],
-		["Get coins", "soft", func() -> void:
-			o.close()
-			app.go("shop")],
 		["Not now", "ghost", func() -> void: o.close()],
 	]
 	app.open(o)
@@ -338,7 +327,7 @@ func ask_restart() -> void:
 	if state.moves == 0 and state.bounces == 0 and state.hints_used == 0:
 		show_message("Fresh start", 1.2, Style.MUTED)
 		return
-	MessageCard.confirm(app, "Restart this level?", "Every piece comes back, with three hearts and all three stars on offer again. Coins spent on hints are not refunded.", "Restart", restart)
+	MessageCard.confirm(app, "Restart this level?", "Every piece comes back, with three hearts and all three stars on offer again. The daily hint allowance stays the same.", "Restart", restart)
 
 
 func restart() -> void:
@@ -367,7 +356,7 @@ func _fail() -> void:
 			if Profile.spend(Economy.HEART_COST):
 				o.close()
 				_revive()])
-	elif AdManager.provider != null:
+	elif AdManager.provider != null and not Profile.bought("complete_pack"):
 		buttons.append(["Watch a video for a heart", "soft", func() -> void:
 			o.close()
 			if not AdManager.rewarded_ready():
