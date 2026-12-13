@@ -4,12 +4,17 @@ name: Build & publish
 # signed Android APK and an App Bundle, then publishes the web build and APK
 # with the landing, help and privacy pages to the gh-pages branch (served at
 # https://theramlakhan.com/mirrorlock/), attaches the APK to a GitHub release,
-# and (once the secret exists) uploads the AAB to Google Play internal testing.
+# and can upload the AAB to Google Play internal testing on explicit request.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      upload_to_play:
+        description: Upload this build to Google Play internal testing
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -223,7 +228,7 @@ jobs:
         # Runs once the repository has a PLAY_SERVICE_ACCOUNT_JSON secret (a
         # service account invited in Play Console with release rights) and the app
         # exists in Play Console with a first bundle uploaded by hand.
-        if: ${{ env.PLAY_JSON != '' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_to_play && env.PLAY_JSON != '' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
