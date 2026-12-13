@@ -2,15 +2,18 @@ name: Build & publish
 
 # Tests the game, checks the levels are reproducible, exports a web build, a
 # signed Android APK and an App Bundle, then publishes the web build and APK
-# with the landing, help and privacy pages to the gh-pages branch (served at
-# https://theramlakhan.com/mirrorlock/), attaches the APK to a GitHub release,
-# and can upload the AAB to Google Play internal testing on explicit request.
+# to Brainnova Studio, with redirects on the gh-pages branch. Manual runs
+# can opt in to a GitHub release or a Google Play internal-testing upload.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
+      publish_github_release:
+        description: Attach the APK to a public GitHub release
+        type: boolean
+        default: false
       upload_to_play:
         description: Upload this build to Google Play internal testing
         type: boolean
@@ -203,6 +206,7 @@ jobs:
           commit_message: "Publish build ${{ github.run_number }}"
 
       - name: Publish APK as a GitHub release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_github_release }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

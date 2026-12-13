@@ -105,7 +105,7 @@ Levels are generated once from the plan in `data/chapters.json` and committed. T
 
 ## Build & publish
 
-Every push to `main` runs `.github/workflows/build.yml`: tests, the level reproducibility check, a web export, the share plugin (Gradle), a signed Android APK and App Bundle (with the AdMob and Play Billing plugins), publishing to `gh-pages` (served at `https://theramlakhan.com/mirrorlock/` with `play/`, `help/`, `privacy/` and `mirrorlock.apk`), the APK as a GitHub release, the APK and AAB as artifacts, and (once its secret exists) an upload of the AAB to Google Play internal testing.
+Every push to `main` runs `.github/workflows/build.yml`: tests, the level reproducibility check, a web export, the Android share plugin build, and signed APK and App Bundle exports. The workflow publishes browser play and the APK to Brainnova Studio and keeps redirects at `https://theramlakhan.com/mirrorlock/`. Manual workflow runs can opt in to a GitHub release or a Google Play internal-testing upload.
 
 Repository secrets:
 
